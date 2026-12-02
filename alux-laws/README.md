@@ -12,7 +12,7 @@ a.join(b)                        primitive suites over one subject, checked toge
 suite.over(|root: &R| -> S)      the suite over a root R, its subject projected from it
 ```
 
-A law's condition on its input is stated by the input's type. [`Checked<T, C>`] is a `T` that passed the rule `C`, a marker type that implements [`Check`]. Its value is private and only [`Checked::new`] (which panics at the caller's line with the rule's `WHY`) or [`Checked::try_new`] (which a strategy filters its draws with) builds one, so every pinned list, strategy and hand-written input is checked once, where it is built, and the law reads it unchecked. The rule is named in the law's signature, and its bounds go on its `impl Check`, never on the suite. Four shapes are shared:
+A law's condition on its input is stated by the input's type. [`Checked<T, C>`] is a `T` that passed the rule `C`, a marker type that implements [`Check`]. Its value is private and only [`Checked::new`] (which panics at the caller's line with the rule's `WHY`) or [`Checked::try_new`] (which a strategy filters its draws with) builds one, so every pinned list, strategy and hand-written input is checked once, where it is built, and the law reads it unchecked. That holds because a rule judges only the value: what cannot change through `&` (no `Cell` or other interior mutability in what it reads) and what `Clone` keeps (not a `Vec`'s capacity). The rule is named in the law's signature, and its bounds go on its `impl Check`, never on the suite. Four shapes are shared:
 
 ```text
 Distinct<[T; N]>        values that all differ        AllDiffer

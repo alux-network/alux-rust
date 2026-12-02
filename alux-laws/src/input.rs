@@ -6,6 +6,9 @@
 //! keys takes `&Distinct<[K; 2]>`: the rule is written once, every pinned list, strategy and
 //! hand-written input goes through it, and the law never checks it again.
 //!
+//! The rule is checked when the value is built, and holds after because a rule judges only the
+//! value: what shared access cannot change and what `Clone` keeps (see [`Check`]).
+//!
 //! The rule is a named type rather than a closure, so it is part of the input's type: two suites
 //! with different rules over the same values take different input types, and a runner that finds
 //! inputs by type never feeds one the other's inputs.
@@ -18,6 +21,18 @@ use core::marker::PhantomData;
 use core::ops::Deref;
 
 /// A rule on values of `T`, implemented by a marker type that names it.
+///
+/// [`Checked`] runs the rule once, when the value is built, and never again: a law reads its
+/// input, a `Clone` of a `Checked` clones the value without asking the rule, and `Copy` cannot
+/// ask it. So a rule must judge only the value itself:
+///
+/// - what cannot change through `&`: `holds` reads no `Cell`, `RefCell`, atomic or other
+///   interior mutability, since `Distinct::new([Cell::new(1), Cell::new(2)])` could be made
+///   non-distinct through a shared borrow;
+/// - what `Clone` keeps: `holds` reads no capacity, address or other detail a clone may drop,
+///   since a rule asking a `Vec` for spare capacity passes the original and fails its clone.
+///
+/// A rule that reads only what `PartialEq` compares meets both.
 ///
 /// ```
 /// use alux_laws::{Check, Checked};
