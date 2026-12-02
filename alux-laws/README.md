@@ -87,11 +87,12 @@ where
     This: Store<K>,
     K: Clone,
 {
-    /// A value put under one key is not read under another.
+    /// A value put under one key leaves another key's value as it was.
     fn keys_are_apart(&mut self, keys: &Distinct<[K; 2]>) {
         let [key, other] = keys.get();
+        let before = self.get(other);
         self.put(key.clone(), 5);
-        assert_eq!(self.get(other), None);
+        assert_eq!(self.get(other), before);
     }
 }
 
@@ -107,7 +108,7 @@ impl Store<u8> for Pairs {
     }
 }
 
-let mut store = Pairs(Vec::new());
+let mut store = Pairs(vec![(2, 9)]);
 store.keys_are_apart(&Distinct::new([1, 2]));
 assert_eq!(Distinct::try_new([3, 3]), None);
 assert!(store_key_laws::<Pairs, u8>().definitions()[0].input.contains("AllDiffer"));
