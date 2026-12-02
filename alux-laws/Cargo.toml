@@ -1,6 +1,6 @@
 [package]
 name = "alux-laws"
-version = "0.1.0"
+version = "0.1.1"
 description = "Laws as first-order programs: suites of named operations any interpreter can read"
 documentation = "https://docs.rs/alux-laws"
 readme = "README.md"
