@@ -12,6 +12,15 @@ a.join(b)                        primitive suites over one subject, checked toge
 suite.over(|root: &R| -> S)      the suite over a root R, its subject projected from it
 ```
 
+A law's condition on its input is stated by the input's type. [`Checked<T, C>`] is a `T` that passed the rule `C`, a marker type that implements [`Check`]. Its value is private and only [`Checked::new`] (which panics at the caller's line with the rule's `WHY`) or [`Checked::try_new`] (which a strategy filters its draws with) builds one, so every pinned list, strategy and hand-written input is checked once, where it is built, and the law reads it unchecked. The rule is named in the law's signature, and its bounds go on its `impl Check`, never on the suite. Four shapes are shared:
+
+```text
+Distinct<[T; N]>        values that all differ        AllDiffer
+Ascending<[T; N]>       values below the next one     StrictlyAscending
+NonEmpty<Vec<T>>        a list with an item           HasAnItem = AtLeast<1>
+VecOfAtLeast<T, N>      a list of at least N items    AtLeast<N>
+```
+
 ```rust
 use alux_ext::ext;
 use alux_laws::{LawDefinitionsExt, LawNamesExt, laws};
@@ -59,4 +68,47 @@ assert_eq!(names, [("CounterLaws", "bump_adds_one"), ("CounterLaws", "bumps_add_
 let definitions = counter_laws::<Counter>().definitions();
 assert_eq!(definitions[1].doc, "Bumping a counter `steps` times adds `steps`.");
 assert_eq!(definitions[1].input, "u32");
+```
+
+A law that needs two different keys takes them as `Distinct<[K; 2]>`, and its suite asks nothing of `K` for it:
+
+```rust
+use alux_ext::ext;
+use alux_laws::{Distinct, LawDefinitionsExt, laws};
+
+pub trait Store<K> {
+    fn put(&mut self, key: K, value: u32);
+    fn get(&self, key: &K) -> Option<u32>;
+}
+
+#[ext(name = StoreKeyLaws, defunc(via = laws))]
+pub impl<This, K> This
+where
+    This: Store<K>,
+    K: Clone,
+{
+    /// A value put under one key is not read under another.
+    fn keys_are_apart(&mut self, keys: &Distinct<[K; 2]>) {
+        let [key, other] = keys.get();
+        self.put(key.clone(), 5);
+        assert_eq!(self.get(other), None);
+    }
+}
+
+struct Pairs(Vec<(u8, u32)>);
+
+impl Store<u8> for Pairs {
+    fn put(&mut self, key: u8, value: u32) {
+        self.0.push((key, value));
+    }
+
+    fn get(&self, key: &u8) -> Option<u32> {
+        self.0.iter().rev().find(|(k, _)| k == key).map(|(_, v)| *v)
+    }
+}
+
+let mut store = Pairs(Vec::new());
+store.keys_are_apart(&Distinct::new([1, 2]));
+assert_eq!(Distinct::try_new([3, 3]), None);
+assert!(store_key_laws::<Pairs, u8>().definitions()[0].input.contains("AllDiffer"));
 ```
