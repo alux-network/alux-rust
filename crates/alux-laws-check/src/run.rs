@@ -4,7 +4,7 @@ use crate::caught::caught;
 use crate::report::{uncaught, unobeyed};
 use crate::tier::Tier;
 use alux_ext::OperationAlg;
-use alux_laws::{Broke, LawAlg, LawOp, LawsAlg, LawsProgramAlg, Verdict};
+use alux_laws::{Broke, Given, LawAlg, LawOp, LawsAlg, LawsProgramAlg, Verdict};
 #[cfg(feature = "proptest")]
 use std::any::type_name;
 use std::any::{Any, TypeId};
@@ -156,13 +156,13 @@ impl<C: Debug + 'static, M> Run<C, M> {
         all
     }
 
-    /// Checks that every law of `laws` holds on every subject and was reached by an input, so every
-    /// suite of a joined program ran.
+    /// Checks that every law of `laws` holds on every subject and applied to an input, so every
+    /// suite of a joined program ran and no precondition left out every input.
     ///
     /// # Panics
     ///
-    /// Panics with one report when a law breaks, a law is reached by no input, the laws are none,
-    /// or the run has no subjects.
+    /// Panics with one report when a law breaks, a law is reached by no input or applies to none,
+    /// the laws are none, or the run has no subjects.
     #[allow(clippy::needless_pass_by_value, reason = "a run takes the laws as its call site states them")]
     pub fn obeys<L>(self, laws: L)
     where
@@ -178,8 +178,8 @@ impl<C: Debug + 'static, M> Run<C, M> {
     ///
     /// # Panics
     ///
-    /// Panics with one report when every law held or was reached by no input, the laws are none,
-    /// or the run has no subjects.
+    /// Panics with one report when every law held, applied to no input or was reached by none, the
+    /// laws are none, or the run has no subjects.
     #[allow(clippy::needless_pass_by_value, reason = "a run takes the laws as its call site states them")]
     pub fn caught_by<L>(self, laws: L)
     where
@@ -243,7 +243,15 @@ impl<C: Debug + 'static, M> CaseCheck<'_, C, M> {
         verdict.reached += 1;
         let outcome = caught(|| Ok(self.run.make.make_subject(self.case)))
             .and_then(|mut subject| caught(|| law.check(&mut subject, input)));
-        if let (Err(failure), None) = (outcome, &verdict.broke) {
+        let failure = match outcome {
+            Ok(Given::Holds) => return,
+            Ok(Given::Vacuous) => {
+                verdict.vacuous += 1;
+                return;
+            }
+            Err(failure) => failure,
+        };
+        if verdict.broke.is_none() {
             let unit = TypeId::of::<L::Input>() == TypeId::of::<()>();
             verdict.broke = Some(Broke {
                 subject: self.run.named.then(|| format!("{:?}", self.case)),
@@ -268,7 +276,7 @@ where
         L: LawOp<S, Input = I> + OperationAlg,
     {
         let law = &law;
-        let mut verdict = Verdict { suite, law: L::NAME, reached: 0, broke: None };
+        let mut verdict = Verdict { suite, law: L::NAME, reached: 0, vacuous: 0, broke: None };
         let source = self.run.sources.get(&TypeId::of::<L::Input>());
         match source.and_then(|source| source.downcast_ref::<Source<C, L::Input>>()) {
             Some(source) => {

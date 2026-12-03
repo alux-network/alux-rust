@@ -13,8 +13,8 @@ use syn::parse::Parser;
 use syn::punctuated::Punctuated;
 use syn::visit_mut::{self, VisitMut};
 use syn::{
-    FnArg, GenericParam, Generics, Ident, ImplItem, ImplItemFn, ItemImpl, Meta, Pat, Receiver, ReceiverKind, Token,
-    Type, TypeParamBound, Visibility, WherePredicate,
+    FnArg, Generics, Ident, ImplItem, ImplItemFn, ItemImpl, Meta, Pat, Receiver, ReceiverKind, Token, Type,
+    TypeParamBound, Visibility, WherePredicate,
 };
 
 /// One law of the block, as the backend reads it.
@@ -44,8 +44,12 @@ pub(crate) fn laws_program_defunc_internal(attr: TokenStream, item: TokenStream)
     if item.trait_.is_some() {
         return Err(syn::Error::new_spanned(&item.self_ty, "a laws suite is an inherent `impl`"));
     }
-    if let Some(param) = item.generics.params.iter().find(|param| !matches!(param, GenericParam::Type(_))) {
-        return Err(syn::Error::new_spanned(param, "a laws suite takes only type parameters"));
+    if let Some(param) = item.generics.lifetimes().next() {
+        return Err(syn::Error::new_spanned(
+            param,
+            "a laws suite takes only type and const parameters: its operations and program are values \
+             that outlive any borrow",
+        ));
     }
 
     let (laws, errors): (Vec<_>, Vec<_>) = item
@@ -163,7 +167,7 @@ struct Lowered<'a> {
 }
 
 impl Lowered<'_> {
-    /// `Op_<law>` over the block's type parameters, with no bounds: it states which law, nothing
+    /// `Op_<law>` over the block's type and const parameters, with no bounds: it states which law, nothing
     /// more. Its `OperationAlg` and `LawOp` impls carry the block's bounds.
     fn operation(&self, law: &Law) -> TokenStream {
         let Self { name, visibility, item } = self;
@@ -205,7 +209,7 @@ impl Lowered<'_> {
             impl #impl_generics ::alux_laws::LawOp<#subject> for #op #ty_generics #where_clause {
                 type Input = #input;
 
-                fn check(&self, subject: &mut #subject, #argument: &#input) -> ::core::result::Result<(), ::alux_laws::Failure> {
+                fn check(&self, subject: &mut #subject, #argument: &#input) -> ::core::result::Result<::alux_laws::Given, ::alux_laws::Failure> {
                     ::alux_laws::IntoLawOutcome::into_law_outcome(<#subject as #name #ty_generics>::#ident(#receiver #passed))
                 }
             }
@@ -215,8 +219,8 @@ impl Lowered<'_> {
     /// `Program_x_laws`, the law program of the suite named `XLaws`, and `x_laws()`, which returns
     /// it. The program folds each law, in block order, through `LawAlg::finish_law`, and asks of its
     /// compiler one `LawAlg` per input type, as a JSON-RPC program asks one method algebra per
-    /// signature. The function takes the block's parameters unbounded, so a run infers the subject
-    /// from where it is used.
+    /// signature. The function takes the block's type and const parameters unbounded, in block order,
+    /// so a run infers the subject from where it is used.
     fn suite(&self, laws: &[Law]) -> TokenStream {
         let Self { name, visibility, item } = self;
         let function = suite_ident(name);

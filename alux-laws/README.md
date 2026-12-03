@@ -8,6 +8,7 @@ A suite states only laws. A law that takes an input holds for every input; which
 
 ```text
 x_laws()                         the suite's law program, Program_x_laws
+x_laws::<This, …, N>()           its type and const parameters, in the order the block declares them
 a.join(b)                        primitive suites over one subject, checked together
 suite.over(|root: &R| -> S)      the suite over a root R, its subject projected from it
 ```
@@ -59,4 +60,50 @@ assert_eq!(names, [("CounterLaws", "bump_adds_one"), ("CounterLaws", "bumps_add_
 let definitions = counter_laws::<Counter>().definitions();
 assert_eq!(definitions[1].doc, "Bumping a counter `steps` times adds `steps`.");
 assert_eq!(definitions[1].input, "u32");
+```
+
+A law that holds only for some inputs states its precondition in its body with [`given!`], and returns [`Given`] or `Result<Given, E>`. When the precondition is false the law returns [`Given::Vacuous`], so it says nothing about that input. The precondition is part of the law, so every reader that runs it runs the precondition too. A checker counts vacuous checks in [`Verdict::vacuous`] and fails a law that applied to no input.
+
+```rust
+use alux_ext::ext;
+use alux_laws::{Given, given, laws};
+
+pub trait Store<K> {
+    fn put(&mut self, key: K, value: u32);
+    fn get(&self, key: &K) -> Option<u32>;
+}
+
+#[ext(name = StoreKeyLaws, defunc(via = laws))]
+pub impl<This, K> This
+where
+    This: Store<K>,
+    K: Clone + PartialEq,
+{
+    /// A value put under one key leaves another key's value as it was.
+    fn keys_are_apart(&mut self, (key, other): &(K, K)) -> Result<Given, String> {
+        given!(key != other);
+        let before = self.get(other);
+        self.put(key.clone(), 5);
+        if self.get(other) != before {
+            return Err("a put under one key changed another".into());
+        }
+        Ok(Given::Holds)
+    }
+}
+
+struct Pairs(Vec<(u8, u32)>);
+
+impl Store<u8> for Pairs {
+    fn put(&mut self, key: u8, value: u32) {
+        self.0.push((key, value));
+    }
+
+    fn get(&self, key: &u8) -> Option<u32> {
+        self.0.iter().rev().find(|(k, _)| k == key).map(|(_, v)| *v)
+    }
+}
+
+let mut store = Pairs(vec![(2, 9)]);
+assert_eq!(store.keys_are_apart(&(1, 2)), Ok(Given::Holds));
+assert_eq!(store.keys_are_apart(&(1, 1)), Ok(Given::Vacuous));
 ```

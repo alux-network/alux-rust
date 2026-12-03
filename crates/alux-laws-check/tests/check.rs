@@ -6,7 +6,7 @@
 //! `Result` laws, laws named alike) lower and run.
 
 use alux_ext::ext;
-use alux_laws::{LawDefinitionsExt, LawNamesExt, LawsCompositionExt, laws};
+use alux_laws::{Given, LawDefinitionsExt, LawNamesExt, LawsCompositionExt, given, laws};
 use alux_laws_check::{CaseLawsExt, SubjectLawsExt};
 use std::any::Any;
 use std::cell::Cell;
@@ -151,7 +151,10 @@ fn a_mutant_is_caught_by_the_law_it_breaks() {
     assert!(!report.contains("starts_at_zero"), "{report}");
 
     let report = report_of(|| Good::default.caught_by(counter_laws())).expect("a subject no law catches fails");
-    assert!(report.contains("no law caught the subject: 2 held, 0 reached by no input"), "{report}");
+    assert!(
+        report.contains("no law caught the subject: 2 held, 0 applied to no input, 0 reached by no input"),
+        "{report}"
+    );
 }
 
 /// What one bump does, apart from where a counter starts.
@@ -610,6 +613,113 @@ fn a_per_case_input_catches_one_subject_while_the_rest_hold() {
 }
 
 /// Sampling, behind the `proptest` feature: drawn inputs and subjects, and how the tier bounds them.
+/// A law with a precondition: it states nothing about an odd number of bumps.
+#[ext(name = EvenBumpLaws, defunc(via = laws))]
+impl<This> This
+where
+    This: Counter,
+{
+    fn even_bumps_add_up(&mut self, n: &u8) -> Result<Given, String> {
+        given!(n.is_multiple_of(2));
+        let before = self.get();
+        (0..*n).for_each(|_| self.bump());
+        let after = self.get();
+        (after == before + u32::from(*n)).then_some(Given::Holds).ok_or_else(|| format!("{before} + {n} read {after}"))
+    }
+}
+
+/// A check the precondition leaves out is reached but vacuous, and does not count as applied.
+#[test]
+fn a_precondition_makes_a_check_vacuous() {
+    let verdicts = Good::default.check().inputs(|| vec![1u8, 2, 3, 4]).verdicts(&even_bump_laws());
+    assert_eq!((verdicts[0].reached, verdicts[0].vacuous, verdicts[0].applied()), (4, 2, 2));
+    Good::default.check().inputs(|| vec![1u8, 2]).obeys(even_bump_laws());
+}
+
+/// A law its precondition leaves every input out of fails the run, as an unreached law does.
+#[test]
+fn a_law_that_applies_to_no_input_fails() {
+    let report = report_of(|| Good::default.check().inputs(|| vec![1u8, 3]).obeys(even_bump_laws()))
+        .expect("a law that applied to no input fails the run");
+    assert!(
+        report.contains("no input applied to EvenBumpLaws::even_bumps_add_up: its precondition left out all 2"),
+        "{report}"
+    );
+
+    let report = report_of(|| bumps_twice.check().inputs(|| vec![1u8, 3]).caught_by(even_bump_laws()))
+        .expect("vacuous checks catch nothing");
+    assert!(report.contains("0 held, 1 applied to no input, 0 reached by no input"), "{report}");
+    bumps_twice.check().inputs(|| vec![1u8, 2]).caught_by(even_bump_laws());
+}
+
+/// Reversing an array of length `N`.
+trait Reverse<const N: usize> {
+    fn reverse(&self, items: [u8; N]) -> [u8; N];
+}
+
+/// Two laws over arrays of any length, stated once for every `N`.
+#[ext(name = ReverseLaws, defunc(via = laws))]
+impl<This, const N: usize> This
+where
+    This: Reverse<N>,
+{
+    fn reversing_twice_is_identity(&self, items: &[u8; N]) -> Result<(), String> {
+        let back = self.reverse(self.reverse(*items));
+        (back == *items).then_some(()).ok_or_else(|| format!("{items:?} reversed twice is {back:?}"))
+    }
+
+    fn the_first_goes_last(&self, items: &[u8; N]) -> Result<Given, String> {
+        given!(N > 1);
+        let reversed = self.reverse(*items);
+        (reversed[N - 1] == items[0])
+            .then_some(Given::Holds)
+            .ok_or_else(|| format!("{items:?} reversed is {reversed:?}"))
+    }
+}
+
+/// Reverses arrays of every length.
+#[derive(Default)]
+struct Reverses;
+
+impl<const N: usize> Reverse<N> for Reverses {
+    fn reverse(&self, mut items: [u8; N]) -> [u8; N] {
+        items.reverse();
+        items
+    }
+}
+
+/// Reverses every length but three, which it leaves as it is.
+#[derive(Default)]
+struct SkipsThree;
+
+impl<const N: usize> Reverse<N> for SkipsThree {
+    fn reverse(&self, mut items: [u8; N]) -> [u8; N] {
+        if N != 3 {
+            items.reverse();
+        }
+        items
+    }
+}
+
+/// A suite over a const parameter is checked at each length it is instantiated at.
+#[test]
+fn a_suite_over_a_length_is_checked_at_each_length() {
+    Reverses::default.check().inputs(|| vec![[1u8, 2], [3, 3]]).obeys(reverse_laws::<Reverses, 2>());
+    Reverses::default.check().inputs(|| vec![[1u8, 2, 3], [4, 5, 6]]).obeys(reverse_laws::<Reverses, 3>());
+
+    SkipsThree::default.check().inputs(|| vec![[1u8, 2]]).obeys(reverse_laws::<SkipsThree, 2>());
+    SkipsThree::default.check().inputs(|| vec![[1u8, 2, 3]]).caught_by(reverse_laws::<SkipsThree, 3>());
+}
+
+/// A suite over a const parameter lists its laws as any other does.
+#[test]
+fn a_suite_over_a_length_lists_its_laws() {
+    let names = reverse_laws::<Reverses, 4>().names();
+    assert_eq!(names, [("ReverseLaws", "reversing_twice_is_identity"), ("ReverseLaws", "the_first_goes_last")]);
+    let definitions = reverse_laws::<Reverses, 4>().definitions();
+    assert_eq!(definitions[0].input, "[u8; 4]");
+}
+
 #[cfg(feature = "proptest")]
 mod sampled {
     use super::*;

@@ -17,6 +17,9 @@ pub fn unobeyed(verdicts: &[Verdict], no_subjects: bool) -> Vec<String> {
         match &verdict.broke {
             Some(broke) => report.push(format!("broke {at}: {}", shown(broke))),
             None if verdict.reached == 0 => report.push(format!("no input reached {at}")),
+            None if verdict.applied() == 0 => {
+                report.push(format!("no input applied to {at}: its precondition left out all {}", verdict.reached));
+            }
             None => {}
         }
     }
@@ -34,9 +37,12 @@ pub fn uncaught(verdicts: &[Verdict], no_subjects: bool) -> Vec<String> {
     if verdicts.iter().any(|verdict| verdict.broke.is_some()) {
         return Vec::new();
     }
-    let held = verdicts.iter().filter(|verdict| verdict.reached > 0).count();
-    let unreached = verdicts.len() - held;
-    vec![format!("no law caught the subject: {held} held, {unreached} reached by no input")]
+    let held = verdicts.iter().filter(|verdict| verdict.applied() > 0).count();
+    let vacuous = verdicts.iter().filter(|verdict| verdict.reached > 0 && verdict.applied() == 0).count();
+    let unreached = verdicts.len() - held - vacuous;
+    vec![format!(
+        "no law caught the subject: {held} held, {vacuous} applied to no input, {unreached} reached by no input"
+    )]
 }
 
 /// A break as one report entry: the subject, the input, then why.

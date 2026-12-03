@@ -55,11 +55,18 @@ pub struct Verdict {
     pub law: &'static str,
     /// How many checks of the law ran.
     pub reached: usize,
+    /// How many of those checks the law's precondition left out.
+    pub vacuous: usize,
     /// The first break, when the law broke.
     pub broke: Option<Broke>,
 }
 
 impl Verdict {
+    /// Returns how many checks the law applied to: reached and not left out by its precondition.
+    pub fn applied(&self) -> usize {
+        self.reached - self.vacuous
+    }
+
     /// Reports whether `name` names this law: by its own name, or as `Suite::law`.
     pub fn is(&self, name: &str) -> bool {
         name == self.law || name.split_once("::").is_some_and(|(suite, law)| suite == self.suite && law == self.law)
@@ -68,6 +75,7 @@ impl Verdict {
     /// Adds another subject's verdict on the same law; the first break is kept.
     pub fn merge(&mut self, other: Verdict) {
         self.reached += other.reached;
+        self.vacuous += other.vacuous;
         if self.broke.is_none() {
             self.broke = other.broke;
         }
