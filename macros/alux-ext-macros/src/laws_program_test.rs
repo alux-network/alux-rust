@@ -156,7 +156,7 @@ fn refuses_a_suite_without_a_name() {
     assert!(output.contains("a laws suite needs a name"), "{output}");
 }
 
-/// A suite takes only type parameters, which its operations and program can carry.
+/// A suite takes only type and const parameters, which its operations and program can carry.
 #[test]
 fn refuses_a_lifetime_parameter() {
     let output = expand(
@@ -165,7 +165,31 @@ fn refuses_a_lifetime_parameter() {
             pub impl<'a, This> This where This: A<'a> {}
         ),
     );
-    assert!(output.contains("takes only type parameters"), "{output}");
+    assert!(output.contains("takes only type and const parameters"), "{output}");
+}
+
+/// A const parameter is carried by the operations, the program and the suite function, in block
+/// order, with no phantom of its own.
+#[test]
+fn accepts_a_const_parameter() {
+    let output = expand(
+        quote!(name = ArrayLaws),
+        quote!(
+            pub impl<This, A, const N: usize> This
+            where
+                This: Arrays<A, N>,
+            {
+                fn a(&self, at: &[A; N]) {}
+            }
+        ),
+    );
+    assert!(output.contains("struct Op_a < This , A , const N : usize > (:: core :: marker :: PhantomData < fn () -> (* const This , * const A ,) >)"), "{output}");
+    assert!(output.contains("struct Program_array_laws < This , A , const N : usize >"), "{output}");
+    assert!(
+        output.contains("fn array_laws < This , A , const N : usize > () -> Program_array_laws < This , A , N >"),
+        "{output}"
+    );
+    assert!(output.contains("type Input = [A ; N]"), "{output}");
 }
 
 /// A `?Sized` parameter stays `?Sized` on the generated operation and suite function.

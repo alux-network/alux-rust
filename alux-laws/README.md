@@ -8,6 +8,7 @@ A suite states only laws. A law that takes an input holds for every input; which
 
 ```text
 x_laws()                         the suite's law program, Program_x_laws
+x_laws::<This, …, N>()           its type and const parameters, in the order the block declares them
 a.join(b)                        primitive suites over one subject, checked together
 suite.over(|root: &R| -> S)      the suite over a root R, its subject projected from it
 ```

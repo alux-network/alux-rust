@@ -652,6 +652,74 @@ fn a_law_that_applies_to_no_input_fails() {
     bumps_twice.check().inputs(|| vec![1u8, 2]).caught_by(even_bump_laws());
 }
 
+/// Reversing an array of length `N`.
+trait Reverse<const N: usize> {
+    fn reverse(&self, items: [u8; N]) -> [u8; N];
+}
+
+/// Two laws over arrays of any length, stated once for every `N`.
+#[ext(name = ReverseLaws, defunc(via = laws))]
+impl<This, const N: usize> This
+where
+    This: Reverse<N>,
+{
+    fn reversing_twice_is_identity(&self, items: &[u8; N]) -> Result<(), String> {
+        let back = self.reverse(self.reverse(*items));
+        (back == *items).then_some(()).ok_or_else(|| format!("{items:?} reversed twice is {back:?}"))
+    }
+
+    fn the_first_goes_last(&self, items: &[u8; N]) -> Result<Given, String> {
+        given!(N > 1);
+        let reversed = self.reverse(*items);
+        (reversed[N - 1] == items[0])
+            .then_some(Given::Holds)
+            .ok_or_else(|| format!("{items:?} reversed is {reversed:?}"))
+    }
+}
+
+/// Reverses arrays of every length.
+#[derive(Default)]
+struct Reverses;
+
+impl<const N: usize> Reverse<N> for Reverses {
+    fn reverse(&self, mut items: [u8; N]) -> [u8; N] {
+        items.reverse();
+        items
+    }
+}
+
+/// Reverses every length but three, which it leaves as it is.
+#[derive(Default)]
+struct SkipsThree;
+
+impl<const N: usize> Reverse<N> for SkipsThree {
+    fn reverse(&self, mut items: [u8; N]) -> [u8; N] {
+        if N != 3 {
+            items.reverse();
+        }
+        items
+    }
+}
+
+/// A suite over a const parameter is checked at each length it is instantiated at.
+#[test]
+fn a_suite_over_a_length_is_checked_at_each_length() {
+    Reverses::default.check().inputs(|| vec![[1u8, 2], [3, 3]]).obeys(reverse_laws::<Reverses, 2>());
+    Reverses::default.check().inputs(|| vec![[1u8, 2, 3], [4, 5, 6]]).obeys(reverse_laws::<Reverses, 3>());
+
+    SkipsThree::default.check().inputs(|| vec![[1u8, 2]]).obeys(reverse_laws::<SkipsThree, 2>());
+    SkipsThree::default.check().inputs(|| vec![[1u8, 2, 3]]).caught_by(reverse_laws::<SkipsThree, 3>());
+}
+
+/// A suite over a const parameter lists its laws as any other does.
+#[test]
+fn a_suite_over_a_length_lists_its_laws() {
+    let names = reverse_laws::<Reverses, 4>().names();
+    assert_eq!(names, [("ReverseLaws", "reversing_twice_is_identity"), ("ReverseLaws", "the_first_goes_last")]);
+    let definitions = reverse_laws::<Reverses, 4>().definitions();
+    assert_eq!(definitions[0].input, "[u8; 4]");
+}
+
 #[cfg(feature = "proptest")]
 mod sampled {
     use super::*;
