@@ -1,0 +1,26 @@
+[package]
+name = "aluxdb-query-sqlite"
+version = "0.1.0"
+description = "Interprets queries as SQLite statements, and shapes as SQLite tables"
+documentation = "https://docs.rs/aluxdb-query-sqlite"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+alux-shape.workspace = true
+aluxdb-query.workspace = true
+aluxdb-query-value.workspace = true
+rusqlite.workspace = true
+
+[dev-dependencies]
+alux-laws.workspace = true
+alux-laws-check.workspace = true
+aluxdb-query = { workspace = true, features = ["laws"] }

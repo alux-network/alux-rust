@@ -51,6 +51,16 @@ What a web service speaks and serves: encodings, origins, WebSocket, Web Push, H
 | [`aluxweb-proxy`](aluxweb-proxy) | [![crates.io][v-proxy]][c-proxy] [![docs.rs][d-proxy]][r-proxy] | A gate in front of a service, no server |
 | [`aluxweb-webroot`](aluxweb-webroot) | [![crates.io][v-webroot]][c-webroot] [![docs.rs][d-webroot]][r-webroot] | A site built ahead of time, as files, no file system |
 
+### Databases
+
+What a database holds and how it changes: schemas, queries over shaped tables, and migrations.
+
+| Crate | | Responsibility |
+| --- | --- | --- |
+| [`aluxdb-schema`](aluxdb-schema) | [![crates.io][v-schema]][c-schema] [![docs.rs][d-schema]][r-schema] | Relational database schemas, no database |
+| [`aluxdb-query`](aluxdb-query) | [![crates.io][v-query]][c-query] [![docs.rs][d-query]][r-query] | Querying shaped tables, no store |
+| [`aluxdb-migration`](aluxdb-migration) | [![crates.io][v-migration]][c-migration] [![docs.rs][d-migration]][r-migration] | Migrations applied once and in order, no database |
+
 ## Interpretations
 
 These crates are interpreters, or implementations, of the specifications above. They consume a
@@ -152,6 +162,18 @@ Shared HTTP support:
 | [`aluxweb-push-webpush`](crates/aluxweb-push-webpush) | [![crates.io][v-push-webpush]][c-push-webpush] [![docs.rs][d-push-webpush]][r-push-webpush] | pushes sent over Web Push with RustCrypto and ureq |
 | [`aluxweb-httpcall-rust`](crates/aluxweb-httpcall-rust) | [![crates.io][v-httpcall-rust]][c-httpcall-rust] [![docs.rs][d-httpcall-rust]][r-httpcall-rust] | Rust calls to `alux-http` programs |
 | [`aluxweb-httpcall-serde`](crates/aluxweb-httpcall-serde) | [![crates.io][v-httpcall-serde]][c-httpcall-serde] [![docs.rs][d-httpcall-serde]][r-httpcall-serde] | calls whose replies read as JSON with serde |
+
+### Of a database specification
+
+| Crate | | Interprets its specification as |
+| --- | --- | --- |
+| [`aluxdb-schema-ruby`](crates/aluxdb-schema-ruby) | [![crates.io][v-schema-ruby]][c-schema-ruby] [![docs.rs][d-schema-ruby]][r-schema-ruby] | a Rails `schema.rb` |
+| [`aluxdb-schema-sqlite`](crates/aluxdb-schema-sqlite) | [![crates.io][v-schema-sqlite]][c-schema-sqlite] [![docs.rs][d-schema-sqlite]][r-schema-sqlite] | SQLite statements |
+| [`aluxdb-query-value`](crates/aluxdb-query-value) | [![crates.io][v-query-value]][c-query-value] [![docs.rs][d-query-value]][r-query-value] | plain values |
+| [`aluxdb-query-memory`](crates/aluxdb-query-memory) | [![crates.io][v-query-memory]][c-query-memory] [![docs.rs][d-query-memory]][r-query-memory] | tables in memory |
+| [`aluxdb-query-sqlite`](crates/aluxdb-query-sqlite) | [![crates.io][v-query-sqlite]][c-query-sqlite] [![docs.rs][d-query-sqlite]][r-query-sqlite] | SQLite statements |
+| [`aluxdb-migration-memory`](crates/aluxdb-migration-memory) | [![crates.io][v-migration-memory]][c-migration-memory] [![docs.rs][d-migration-memory]][r-migration-memory] | a reference migrator in memory |
+| [`aluxdb-migration-sqlite`](crates/aluxdb-migration-sqlite) | [![crates.io][v-migration-sqlite]][c-migration-sqlite] [![docs.rs][d-migration-sqlite]][r-migration-sqlite] | migrations of a SQLite database |
 
 ### Other interpretations
 
@@ -427,6 +449,18 @@ Packages are licensed under MIT. `just release <crate>:<level>...` bumps, publis
 [c-httpcall]: https://crates.io/crates/aluxweb-httpcall
 [d-httpcall]: https://docs.rs/aluxweb-httpcall/badge.svg
 [r-httpcall]: https://docs.rs/aluxweb-httpcall
+[v-schema]: https://img.shields.io/crates/v/aluxdb-schema
+[c-schema]: https://crates.io/crates/aluxdb-schema
+[d-schema]: https://docs.rs/aluxdb-schema/badge.svg
+[r-schema]: https://docs.rs/aluxdb-schema
+[v-query]: https://img.shields.io/crates/v/aluxdb-query
+[c-query]: https://crates.io/crates/aluxdb-query
+[d-query]: https://docs.rs/aluxdb-query/badge.svg
+[r-query]: https://docs.rs/aluxdb-query
+[v-migration]: https://img.shields.io/crates/v/aluxdb-migration
+[c-migration]: https://crates.io/crates/aluxdb-migration
+[d-migration]: https://docs.rs/aluxdb-migration/badge.svg
+[r-migration]: https://docs.rs/aluxdb-migration
 [v-auth]: https://img.shields.io/crates/v/aluxweb-auth
 [c-auth]: https://crates.io/crates/aluxweb-auth
 [d-auth]: https://docs.rs/aluxweb-auth/badge.svg
@@ -463,3 +497,31 @@ Packages are licensed under MIT. `just release <crate>:<level>...` bumps, publis
 [c-httpcall-serde]: https://crates.io/crates/aluxweb-httpcall-serde
 [d-httpcall-serde]: https://docs.rs/aluxweb-httpcall-serde/badge.svg
 [r-httpcall-serde]: https://docs.rs/aluxweb-httpcall-serde
+[v-schema-ruby]: https://img.shields.io/crates/v/aluxdb-schema-ruby
+[c-schema-ruby]: https://crates.io/crates/aluxdb-schema-ruby
+[d-schema-ruby]: https://docs.rs/aluxdb-schema-ruby/badge.svg
+[r-schema-ruby]: https://docs.rs/aluxdb-schema-ruby
+[v-schema-sqlite]: https://img.shields.io/crates/v/aluxdb-schema-sqlite
+[c-schema-sqlite]: https://crates.io/crates/aluxdb-schema-sqlite
+[d-schema-sqlite]: https://docs.rs/aluxdb-schema-sqlite/badge.svg
+[r-schema-sqlite]: https://docs.rs/aluxdb-schema-sqlite
+[v-query-value]: https://img.shields.io/crates/v/aluxdb-query-value
+[c-query-value]: https://crates.io/crates/aluxdb-query-value
+[d-query-value]: https://docs.rs/aluxdb-query-value/badge.svg
+[r-query-value]: https://docs.rs/aluxdb-query-value
+[v-query-memory]: https://img.shields.io/crates/v/aluxdb-query-memory
+[c-query-memory]: https://crates.io/crates/aluxdb-query-memory
+[d-query-memory]: https://docs.rs/aluxdb-query-memory/badge.svg
+[r-query-memory]: https://docs.rs/aluxdb-query-memory
+[v-query-sqlite]: https://img.shields.io/crates/v/aluxdb-query-sqlite
+[c-query-sqlite]: https://crates.io/crates/aluxdb-query-sqlite
+[d-query-sqlite]: https://docs.rs/aluxdb-query-sqlite/badge.svg
+[r-query-sqlite]: https://docs.rs/aluxdb-query-sqlite
+[v-migration-memory]: https://img.shields.io/crates/v/aluxdb-migration-memory
+[c-migration-memory]: https://crates.io/crates/aluxdb-migration-memory
+[d-migration-memory]: https://docs.rs/aluxdb-migration-memory/badge.svg
+[r-migration-memory]: https://docs.rs/aluxdb-migration-memory
+[v-migration-sqlite]: https://img.shields.io/crates/v/aluxdb-migration-sqlite
+[c-migration-sqlite]: https://crates.io/crates/aluxdb-migration-sqlite
+[d-migration-sqlite]: https://docs.rs/aluxdb-migration-sqlite/badge.svg
+[r-migration-sqlite]: https://docs.rs/aluxdb-migration-sqlite

@@ -14,7 +14,7 @@ application framework, service runtime, dependency-injection container, or frame
 generator without an explicit scope decision. Downstream crates own their domain capabilities.
 
 It also incubates specifications shared across downstream crates, grouped by subject: `aluxweb-*`
-for what a web service speaks and serves.
+for what a web service speaks and serves, `aluxdb-*` for what a database holds and how it changes.
 Specifications and interpreters are open to extension without editing each other, and each crate is
 published on its own, so nothing binds one to this repository. The incubated crates show the code
 growing by composition.

@@ -1,0 +1,18 @@
+[package]
+name = "aluxdb-schema-ruby"
+version = "0.1.0"
+description = "Writes a schema as the Ruby that defines it in a Rails application's db/schema.rb"
+documentation = "https://docs.rs/aluxdb-schema-ruby"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+aluxdb-schema.workspace = true

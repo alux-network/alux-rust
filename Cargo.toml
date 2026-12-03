@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["alux-*", "aluxweb-*", "crates/alux-*", "crates/aluxweb-*", "macros/alux-*", "examples/*"]
-default-members = ["alux-*", "aluxweb-*", "crates/alux-*", "crates/aluxweb-*", "macros/alux-*"]
+members = ["alux-*", "aluxweb-*", "aluxdb-*", "crates/alux-*", "crates/aluxweb-*", "crates/aluxdb-*", "macros/alux-*", "examples/*"]
+default-members = ["alux-*", "aluxweb-*", "aluxdb-*", "crates/alux-*", "crates/aluxweb-*", "crates/aluxdb-*", "macros/alux-*"]
 
 [workspace.package]
 authors = ["Tomislav Grospic <grospic@gmail.com>"]
@@ -58,6 +58,16 @@ alux-source-index = { version = "0.1.0", path = "crates/alux-source-index" }
 alux-source-syn = { version = "0.1.0", path = "crates/alux-source-syn" }
 alux-tokio = { version = "0.7.0", path = "crates/alux-tokio" }
 alux-traversable = { version = "0.3.1", path = "alux-traversable" }
+aluxdb-migration = { version = "0.1.0", path = "aluxdb-migration" }
+aluxdb-migration-memory = { version = "0.1.0", path = "crates/aluxdb-migration-memory" }
+aluxdb-migration-sqlite = { version = "0.1.0", path = "crates/aluxdb-migration-sqlite" }
+aluxdb-query = { version = "0.1.0", path = "aluxdb-query" }
+aluxdb-query-memory = { version = "0.1.0", path = "crates/aluxdb-query-memory" }
+aluxdb-query-sqlite = { version = "0.1.0", path = "crates/aluxdb-query-sqlite" }
+aluxdb-query-value = { version = "0.1.0", path = "crates/aluxdb-query-value" }
+aluxdb-schema = { version = "0.1.0", path = "aluxdb-schema" }
+aluxdb-schema-ruby = { version = "0.1.0", path = "crates/aluxdb-schema-ruby" }
+aluxdb-schema-sqlite = { version = "0.1.0", path = "crates/aluxdb-schema-sqlite" }
 aluxweb-auth = { version = "0.1.0", path = "aluxweb-auth" }
 aluxweb-encoding = { version = "0.1.0", path = "aluxweb-encoding" }
 aluxweb-encoding-plain = { version = "0.1.0", path = "crates/aluxweb-encoding-plain" }
@@ -102,6 +112,7 @@ proptest = "1"
 quote = "1"
 rand = "0.10"
 rocket = "0.5"
+rusqlite = { version = "0.41", features = ["bundled"] }
 salvo = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -109,6 +120,7 @@ serde_urlencoded = "0.7"
 sha1 = "0.11"
 sha2 = "0.11"
 syn = { version = "3", features = ["full", "visit", "visit-mut"] }
+tempfile = "3"
 thiserror = "2"
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
 tokio-stream = "0.1"

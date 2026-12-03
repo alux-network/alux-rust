@@ -1,0 +1,24 @@
+[package]
+name = "aluxdb-migration-memory"
+version = "0.1.0"
+description = "Interprets migration plans in memory, and lists a plan without running it"
+documentation = "https://docs.rs/aluxdb-migration-memory"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+aluxdb-migration.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+alux-ext.workspace = true
+alux-laws-check.workspace = true
+aluxdb-migration = { workspace = true, features = ["laws"] }
