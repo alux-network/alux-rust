@@ -6,7 +6,7 @@
 //! `Result` laws, laws named alike) lower and run.
 
 use alux_ext::ext;
-use alux_laws::{LawDefinitionsExt, LawNamesExt, LawsCompositionExt, laws};
+use alux_laws::{Given, LawDefinitionsExt, LawNamesExt, LawsCompositionExt, given, laws};
 use alux_laws_check::{CaseLawsExt, SubjectLawsExt};
 use std::any::Any;
 use std::cell::Cell;
@@ -151,7 +151,10 @@ fn a_mutant_is_caught_by_the_law_it_breaks() {
     assert!(!report.contains("starts_at_zero"), "{report}");
 
     let report = report_of(|| Good::default.caught_by(counter_laws())).expect("a subject no law catches fails");
-    assert!(report.contains("no law caught the subject: 2 held, 0 reached by no input"), "{report}");
+    assert!(
+        report.contains("no law caught the subject: 2 held, 0 applied to no input, 0 reached by no input"),
+        "{report}"
+    );
 }
 
 /// What one bump does, apart from where a counter starts.
@@ -610,6 +613,45 @@ fn a_per_case_input_catches_one_subject_while_the_rest_hold() {
 }
 
 /// Sampling, behind the `proptest` feature: drawn inputs and subjects, and how the tier bounds them.
+/// A law with a precondition: it states nothing about an odd number of bumps.
+#[ext(name = EvenBumpLaws, defunc(via = laws))]
+impl<This> This
+where
+    This: Counter,
+{
+    fn even_bumps_add_up(&mut self, n: &u8) -> Result<Given, String> {
+        given!(n.is_multiple_of(2));
+        let before = self.get();
+        (0..*n).for_each(|_| self.bump());
+        let after = self.get();
+        (after == before + u32::from(*n)).then_some(Given::Holds).ok_or_else(|| format!("{before} + {n} read {after}"))
+    }
+}
+
+/// A check the precondition leaves out is reached but vacuous, and does not count as applied.
+#[test]
+fn a_precondition_makes_a_check_vacuous() {
+    let verdicts = Good::default.check().inputs(|| vec![1u8, 2, 3, 4]).verdicts(&even_bump_laws());
+    assert_eq!((verdicts[0].reached, verdicts[0].vacuous, verdicts[0].applied()), (4, 2, 2));
+    Good::default.check().inputs(|| vec![1u8, 2]).obeys(even_bump_laws());
+}
+
+/// A law its precondition leaves every input out of fails the run, as an unreached law does.
+#[test]
+fn a_law_that_applies_to_no_input_fails() {
+    let report = report_of(|| Good::default.check().inputs(|| vec![1u8, 3]).obeys(even_bump_laws()))
+        .expect("a law that applied to no input fails the run");
+    assert!(
+        report.contains("no input applied to EvenBumpLaws::even_bumps_add_up: its precondition left out all 2"),
+        "{report}"
+    );
+
+    let report = report_of(|| bumps_twice.check().inputs(|| vec![1u8, 3]).caught_by(even_bump_laws()))
+        .expect("vacuous checks catch nothing");
+    assert!(report.contains("0 held, 1 applied to no input, 0 reached by no input"), "{report}");
+    bumps_twice.check().inputs(|| vec![1u8, 2]).caught_by(even_bump_laws());
+}
+
 #[cfg(feature = "proptest")]
 mod sampled {
     use super::*;

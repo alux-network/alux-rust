@@ -51,7 +51,7 @@ counter_test!(good_obeys_counter_laws: Good::default.with_counter_data().obeys(c
 counter_test!(bumps_twice_is_caught_by_counter_laws: BumpsTwice::default.with_counter_data().caught_by(counter_laws()));
 ```
 
-A composition root checks the suites of what it holds, on the value it builds: each suite projected with `over` onto the part it is about, and joined. The joined program is the root's contract. A suite compiles only over a part that has its capability, and `obeys` fails when any law was not reached, so every suite in the program runs. Rust cannot list the impls a program is composed of, so the test states the link.
+A composition root checks the suites of what it holds, on the value it builds: each suite projected with `over` onto the part it is about, and joined. The joined program is the root's contract. A suite compiles only over a part that has its capability, and `obeys` fails when any law was not reached, or applied to no input because its precondition left every one out, so every suite in the program runs. Rust cannot list the impls a program is composed of, so the test states the link.
 
 ```rust ignore
 build_storage.with_storage_data().obeys(

@@ -205,7 +205,7 @@ impl Lowered<'_> {
             impl #impl_generics ::alux_laws::LawOp<#subject> for #op #ty_generics #where_clause {
                 type Input = #input;
 
-                fn check(&self, subject: &mut #subject, #argument: &#input) -> ::core::result::Result<(), ::alux_laws::Failure> {
+                fn check(&self, subject: &mut #subject, #argument: &#input) -> ::core::result::Result<::alux_laws::Given, ::alux_laws::Failure> {
                     ::alux_laws::IntoLawOutcome::into_law_outcome(<#subject as #name #ty_generics>::#ident(#receiver #passed))
                 }
             }

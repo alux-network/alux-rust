@@ -1,6 +1,6 @@
 //! The two ways to combine law programs: join and projection.
 
-use crate::{Failure, LawAlg, LawOp, LawsAlg, LawsProgramAlg};
+use crate::{Failure, Given, LawAlg, LawOp, LawsAlg, LawsProgramAlg};
 use alux_ext::{OperationAlg, ext};
 use core::marker::PhantomData;
 
@@ -133,7 +133,7 @@ where
 {
     type Input = Op::Input;
 
-    fn check(&self, root: &mut Root, input: &Op::Input) -> Result<(), Failure> {
+    fn check(&self, root: &mut Root, input: &Op::Input) -> Result<Given, Failure> {
         let mut subject = (self.project)(root);
         self.op.check(&mut subject, input)
     }
