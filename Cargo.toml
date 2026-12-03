@@ -35,9 +35,6 @@ alux-http-salvo = { version = "0.5.0", path = "crates/alux-http-salvo" }
 alux-http-text = { version = "0.7.0", path = "crates/alux-http-text" }
 alux-http-typescript = { version = "0.3.0", path = "crates/alux-http-typescript" }
 alux-http-warp = { version = "0.3.0", path = "crates/alux-http-warp" }
-alux-source = { version = "0.1.0", path = "alux-source" }
-alux-source-index = { version = "0.1.0", path = "crates/alux-source-index" }
-alux-source-syn = { version = "0.1.0", path = "crates/alux-source-syn" }
 alux-jsonrpc = { version = "0.5.0", path = "alux-jsonrpc" }
 alux-jsonrpc-direct = { version = "0.4.0", path = "crates/alux-jsonrpc-direct" }
 alux-jsonrpc-jsonrpsee = { version = "0.5.0", path = "crates/alux-jsonrpc-jsonrpsee" }
@@ -56,6 +53,9 @@ alux-shape-syn = { version = "0.1.0", path = "crates/alux-shape-syn" }
 alux-shape-term = { version = "0.3.1", path = "crates/alux-shape-term" }
 alux-shape-text = { version = "0.3.1", path = "crates/alux-shape-text" }
 alux-shape-typescript = { version = "0.3.1", path = "crates/alux-shape-typescript" }
+alux-source = { version = "0.1.0", path = "alux-source" }
+alux-source-index = { version = "0.1.0", path = "crates/alux-source-index" }
+alux-source-syn = { version = "0.1.0", path = "crates/alux-source-syn" }
 alux-tokio = { version = "0.7.0", path = "crates/alux-tokio" }
 alux-traversable = { version = "0.3.1", path = "alux-traversable" }
 
@@ -65,14 +65,14 @@ axum = { version = "0.8", features = ["multipart"] }
 bytes = "1"
 clap = { version = "4.6", default-features = false, features = ["std", "help", "usage", "error-context", "suggestions", "string"] }
 criterion = "0.8"
+derive-new = "0.7"
+derive_more = { version = "2", features = ["deref", "deref_mut", "from"] }
+futures = "0.3"
 http-body-util = "0.1"
 hyper = "1"
-log = "0.4"
 hyper-util = { version = "0.1", features = ["server", "tokio"] }
-derive_more = { version = "2", features = ["deref", "deref_mut", "from"] }
-derive-new = "0.7"
-futures = "0.3"
 jsonrpsee = { version = "0.26", features = ["server", "macros"] }
+log = "0.4"
 mockall = "0.15"
 multer = "3"
 paste = "1"
@@ -88,11 +88,11 @@ serde_json = "1"
 serde_urlencoded = "0.7"
 syn = { version = "3", features = ["full", "visit", "visit-mut"] }
 thiserror = "2"
-trait-set = "0.5"
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
 tokio-stream = "0.1"
 tokio-util = { version = "0.7", features = ["io"] }
 tower = { version = "0.5", features = ["util"] }
+trait-set = "0.5"
 warp = { version = "0.4", default-features = false, features = ["server"] }
 
 [workspace.lints.rust]
