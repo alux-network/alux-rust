@@ -11,10 +11,20 @@ repository.workspace = true
 license.workspace = true
 rust-version.workspace = true
 
+[features]
+# Compiles the laws every interpreter must satisfy, for that interpreter's tests.
+laws = ["dep:alux-laws"]
+
+[package.metadata.docs.rs]
+features = ["laws"]
+
 [lints]
 workspace = true
 
 [dependencies]
 alux-ext.workspace = true
-alux-laws.workspace = true
+alux-laws = { workspace = true, optional = true }
 alux-shape.workspace = true
+
+[dev-dependencies]
+alux-source = { path = ".", features = ["laws"] }

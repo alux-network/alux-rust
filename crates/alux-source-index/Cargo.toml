@@ -23,3 +23,4 @@ alux-source.workspace = true
 [dev-dependencies]
 alux-laws.workspace = true
 alux-laws-check.workspace = true
+alux-source = { workspace = true, features = ["laws"] }

@@ -191,6 +191,9 @@ semantic god traits.
   private unless their paths are meaningful public vocabulary.
 - Order declarations and imports by visibility: `pub`, `pub(crate)`, then private. Keep imports at
   module scope and same-visibility imports contiguous.
+- Keep a feature-gated declaration out of the main lists: `#[cfg(feature = "laws")] mod laws;` in
+  its own group after the `mod` list, and its `pub use laws::*;` in its own group after the
+  `pub use` list.
 - Express a capability alias as a trait with supertraits plus one blanket implementation, so it adds
   no dependency and states that one interpreter answers all of them.
 - Unsafe code is forbidden by workspace lint policy.
@@ -207,7 +210,13 @@ semantic god traits.
 - Keep reusable expectation functions independent of a particular domain algebra when practical.
 - Test direct first-order syntax as well as macro-lowered convenience syntax.
 - Read a specification crate's manifest: only `alux-ext` and the specifications it is stated over
-  belong there, and no build states that.
+  belong there, and no build states that. Its laws, with `alux-laws`, `anyhow`, and anything only
+  they use, sit behind its optional `laws` feature, which interpreters enable in
+  `[dev-dependencies]` and the crate enables for its own tests through a dev-dependency on itself by
+  path (`{ path = ".", features = ["laws"] }`), which publishing drops, so a first release needs no
+  earlier one.
+- Write a law as a method returning `anyhow::Result<()>` that fails with `ensure!` or `bail!`,
+  never `assert!`, `panic!`, or `expect`.
 - Test each interpreter crate to prove it preserves the same program.
 - Prefer identity, associativity, nesting, ordering, round-trip, and interpretation-agreement laws.
 - Treat finite tests as executable evidence, not universal proof.
