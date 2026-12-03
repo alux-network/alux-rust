@@ -29,6 +29,7 @@ where
     Alg: ::alux_shape::ShapeAlg + ::alux_shape::FieldAlg,
 {
     type Shape = <Alg as ::alux_shape::Sorts>::Ty;
+
     fn shape_of(alg: &Alg) -> Self::Shape {
         use ::alux_shape::{FieldAlg as _, ShapeAlg as _, ShapeExt as _, ShapeTaggedExt as _};
         let body = {

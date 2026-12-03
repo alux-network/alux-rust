@@ -14,6 +14,7 @@ use std::sync::{Arc, Mutex};
 trait Registry {
     /// Who is admitted.
     type Peer: Send;
+
     /// States a value, so a caller asks and waits for it.
     async fn admit(&self, peer: Self::Peer) -> usize;
     /// States none, so a caller sends and does not stay.

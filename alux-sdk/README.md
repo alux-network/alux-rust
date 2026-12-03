@@ -222,6 +222,7 @@ An algebra may leave its carriers open as associated types, and a transport stil
 #[trait_algebra(transport)]
 trait Registry {
     type Peer: Send;
+
     async fn admit(&self, peer: Self::Peer) -> usize;
 }
 

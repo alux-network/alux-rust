@@ -19,6 +19,7 @@ use alux_ext::{ext, for_tuples};
 pub trait Product: Sized {
     /// The fields, in order, as a tuple.
     type Fields;
+
     /// The fields' names, in order, as identifiers.
     const FIELDS: &'static [&'static str];
 
@@ -41,6 +42,7 @@ pub trait Product: Sized {
 pub trait Sum: Sized {
     /// The alternatives, in order, as a `Sum2` through `Sum16`.
     type Alternatives;
+
     /// The alternatives' names, in order, as identifiers.
     const ALTERNATIVES: &'static [&'static str];
 
