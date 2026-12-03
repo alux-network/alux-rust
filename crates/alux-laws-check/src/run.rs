@@ -65,8 +65,20 @@ pub(crate) struct Source<C, I> {
     sampled: Vec<Draw<I>>,
 }
 
-/// Draws as many inputs as a tier allows.
-pub(crate) type Draw<I> = Box<dyn Fn(Tier) -> Vec<I>>;
+/// Draws inputs and hands each to a check, until as many applied as a tier allows or the check is
+/// done.
+pub(crate) type Draw<I> = Box<dyn Fn(Tier, &mut dyn FnMut(I) -> Drawn)>;
+
+/// What checking one drawn input did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Drawn {
+    /// The law applied to it.
+    Applied,
+    /// The law's precondition left it out, so another is drawn in its place.
+    Vacuous,
+    /// The law broke, so drawing more adds nothing the report shows.
+    Done,
+}
 
 /// Pinned inputs: the same for every case, or chosen per case.
 pub(crate) enum Pinned<C, I> {
@@ -235,7 +247,7 @@ impl<C, M> LawsAlg for CaseCheck<'_, C, M> {
 
 impl<C: Debug + 'static, M> CaseCheck<'_, C, M> {
     /// One law on a fresh subject and one input; the first break is kept.
-    fn once<S, L>(&self, law: &L, input: &L::Input, sampled: bool, verdict: &mut Verdict)
+    fn once<S, L>(&self, law: &L, input: &L::Input, sampled: bool, verdict: &mut Verdict) -> Drawn
     where
         M: MakeSubject<C, Subject = S>,
         L: LawOp<S, Input: Debug + 'static>,
@@ -244,10 +256,10 @@ impl<C: Debug + 'static, M> CaseCheck<'_, C, M> {
         let outcome = caught(|| Ok(self.run.make.make_subject(self.case)))
             .and_then(|mut subject| caught(|| law.check(&mut subject, input)));
         let failure = match outcome {
-            Ok(Given::Holds) => return,
+            Ok(Given::Holds) => return Drawn::Applied,
             Ok(Given::Vacuous) => {
                 verdict.vacuous += 1;
-                return;
+                return Drawn::Vacuous;
             }
             Err(failure) => failure,
         };
@@ -260,6 +272,7 @@ impl<C: Debug + 'static, M> CaseCheck<'_, C, M> {
                 failure,
             });
         }
+        Drawn::Done
     }
 }
 
@@ -293,23 +306,21 @@ where
                         if verdict.broke.is_some() {
                             break;
                         }
-                        self.once(law, input, false, &mut verdict);
+                        let _ = self.once(law, input, false, &mut verdict);
                     }
                 }
                 for draw in &source.sampled {
                     // A drawn case past the first break adds nothing the report shows.
-                    for input in draw(self.tier) {
-                        if verdict.broke.is_some() {
-                            break;
-                        }
-                        self.once(law, &input, true, &mut verdict);
+                    if verdict.broke.is_some() {
+                        break;
                     }
+                    draw(self.tier, &mut |input| self.once(law, &input, true, &mut verdict));
                 }
             }
             // A law over the subject alone runs once, on `()`.
             None => {
                 if let Some(unit) = (&() as &dyn Any).downcast_ref::<L::Input>() {
-                    self.once(law, unit, false, &mut verdict);
+                    let _ = self.once(law, unit, false, &mut verdict);
                 }
             }
         }

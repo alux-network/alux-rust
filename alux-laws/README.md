@@ -62,7 +62,7 @@ assert_eq!(definitions[1].doc, "Bumping a counter `steps` times adds `steps`.");
 assert_eq!(definitions[1].input, "u32");
 ```
 
-A law that holds only for some inputs states its precondition in its body with [`given!`], and returns [`Given`] or `Result<Given, E>`. When the precondition is false the law returns [`Given::Vacuous`], so it says nothing about that input. The precondition is part of the law, so every reader that runs it runs the precondition too. A checker counts vacuous checks in [`Verdict::vacuous`] and fails a law that applied to no input.
+A law that holds only for some inputs states its precondition in its body with [`given!`], and returns [`Given`] or `Result<Given, E>`. When the precondition is false the law returns [`Given::Vacuous`], so it says nothing about that input. The precondition is part of the law, so every reader that runs it runs the precondition too. A checker counts vacuous checks in [`Verdict::vacuous`] and fails a law that applied to no input. A checker that draws inputs draws again in place of a vacuous one, so the precondition is written once, in the law, and never repeated as a filter on what is drawn.
 
 ```rust
 use alux_ext::ext;

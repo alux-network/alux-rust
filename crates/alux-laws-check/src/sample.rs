@@ -1,6 +1,6 @@
 //! Sampled inputs and subjects, drawn by proptest from a fixed seed.
 
-use crate::run::Run;
+use crate::run::{Drawn, Run};
 use crate::tier::Tier;
 use proptest::strategy::{Strategy, ValueTree};
 use proptest::test_runner::TestRunner;
@@ -9,9 +9,17 @@ use std::fmt::Debug;
 /// How many cases a sampled source authors unless it says otherwise.
 const AUTHORED: usize = 64;
 
+/// How many draws a sampled source makes per case it runs, at most, when a law's precondition
+/// leaves draws out.
+const TRIES: usize = 16;
+
 impl<C: 'static, M> Run<C, M> {
     /// Every law over `I` also runs on inputs drawn from `strategy`: 64 of them under
     /// [`Tier::Strict`], one under [`Tier::Dev`].
+    ///
+    /// A draw a law's precondition leaves out does not count: another is drawn in its place, up to
+    /// 16 draws per case, so each law gets its cases from the precondition it states and the
+    /// strategy repeats no filter.
     #[must_use]
     pub fn sampled<I: Debug + 'static>(self, strategy: impl Strategy<Value = I> + 'static) -> Self {
         self.sampled_cases(strategy, AUTHORED)
@@ -29,7 +37,12 @@ impl<C: 'static, M> Run<C, M> {
         cases: usize,
     ) -> Self {
         assert!(cases > 0, "a sampled source authors at least one case");
-        self.add_sampled(cases, Box::new(move |tier: Tier| draw(&strategy, tier.samples(cases))));
+        self.add_sampled(
+            cases,
+            Box::new(move |tier: Tier, check: &mut dyn FnMut(I) -> Drawn| {
+                draw_applied(&strategy, tier.samples(cases), check);
+            }),
+        );
         self
     }
 
@@ -56,6 +69,24 @@ impl<C: 'static, M> Run<C, M> {
         let drawn = draw(&strategy, tier.samples(cases));
         self.add_cases(cases, drawn);
         self
+    }
+}
+
+/// Hands values of `strategy`, from a fixed seed, to `check` until `n` applied, `check` is done, or
+/// [`TRIES`] draws per case were made. Panics when the strategy draws nothing.
+fn draw_applied<T>(strategy: &impl Strategy<Value = T>, n: usize, check: &mut dyn FnMut(T) -> Drawn) {
+    let mut runner = TestRunner::deterministic();
+    let mut applied = 0;
+    for _ in 0..n * TRIES {
+        let tree = strategy.new_tree(&mut runner);
+        match check(tree.unwrap_or_else(|why| panic!("the strategy drew nothing: {why}")).current()) {
+            Drawn::Applied => applied += 1,
+            Drawn::Vacuous => {}
+            Drawn::Done => return,
+        }
+        if applied == n {
+            return;
+        }
     }
 }
 
