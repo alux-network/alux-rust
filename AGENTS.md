@@ -13,6 +13,12 @@ This repository is specification infrastructure. Do not turn it into a central d
 application framework, service runtime, dependency-injection container, or framework-owned API
 generator without an explicit scope decision. Downstream crates own their domain capabilities.
 
+It also incubates specifications shared across downstream crates, grouped by subject: `aluxweb-*`
+for what a web service speaks and serves.
+Specifications and interpreters are open to extension without editing each other, and each crate is
+published on its own, so nothing binds one to this repository. The incubated crates show the code
+growing by composition.
+
 ## Workspace
 
 The members are listed in `Cargo.toml`, and [`README.md`](README.md) says what each crate is for.

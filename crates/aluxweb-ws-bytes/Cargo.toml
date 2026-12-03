@@ -1,0 +1,28 @@
+[package]
+name = "aluxweb-ws-bytes"
+version = "0.1.0"
+description = "WebSocket frames as RFC 6455 lays them out in bytes, close codes by number, and the handshake's SHA-1 and base64"
+documentation = "https://docs.rs/aluxweb-ws-bytes"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+aluxweb-encoding.workspace = true
+aluxweb-encoding-plain.workspace = true
+aluxweb-ws.workspace = true
+sha1.workspace = true
+
+[dev-dependencies]
+alux-ext.workspace = true
+alux-laws.workspace = true
+alux-laws-check.workspace = true
+aluxweb-origin.workspace = true
+aluxweb-origin-memory.workspace = true

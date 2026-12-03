@@ -1,0 +1,25 @@
+[package]
+name = "aluxweb-encoding-plain"
+version = "0.1.0"
+description = "Base64, base64url, and percent-encoding written and read with their alphabets alone"
+documentation = "https://docs.rs/aluxweb-encoding-plain"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+aluxweb-encoding.workspace = true
+
+[dev-dependencies]
+alux-ext.workspace = true
+alux-laws.workspace = true
+alux-laws-check.workspace = true
+aluxweb-encoding = { workspace = true, features = ["laws"] }
+base64.workspace = true

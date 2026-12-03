@@ -1,0 +1,22 @@
+[package]
+name = "aluxweb-httpcall-serde"
+version = "0.1.0"
+description = "An HTTP call as a value built with serde: its path, headers, cookies, query, and JSON body, and its answer read as JSON"
+documentation = "https://docs.rs/aluxweb-httpcall-serde"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+aluxweb-encoding.workspace = true
+aluxweb-encoding-plain.workspace = true
+aluxweb-httpcall.workspace = true
+serde.workspace = true
+serde_json.workspace = true

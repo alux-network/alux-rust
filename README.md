@@ -35,6 +35,22 @@ What a surface means, with no interpreter in it. Each depends on `alux-ext` and,
 | [`alux-laws`](alux-laws) | [![crates.io][v-laws]][c-laws] [![docs.rs][d-laws]][r-laws] | Law suites as programs, no runner |
 | [`alux-source`](alux-source) | [![crates.io][v-source]][c-source] [![docs.rs][d-source]][r-source] | What Rust source declares, no parser |
 
+### Web
+
+What a web service speaks and serves: encodings, origins, WebSocket, Web Push, HTTP calls, access, gates and prebuilt sites.
+
+| Crate | | Responsibility |
+| --- | --- | --- |
+| [`aluxweb-encoding`](aluxweb-encoding) | [![crates.io][v-encoding]][c-encoding] [![docs.rs][d-encoding]][r-encoding] | base64, base64url, and percent-encoding, no codec library |
+| [`aluxweb-origin`](aluxweb-origin) | [![crates.io][v-origin]][c-origin] [![docs.rs][d-origin]][r-origin] | Web origins as RFC 6454 states them |
+| [`aluxweb-ws`](aluxweb-ws) | [![crates.io][v-ws]][c-ws] [![docs.rs][d-ws]][r-ws] | The WebSocket protocol, no I/O |
+| [`aluxweb-webpush`](aluxweb-webpush) | [![crates.io][v-webpush]][c-webpush] [![docs.rs][d-webpush]][r-webpush] | Web Push encryption and VAPID, no crypto library |
+| [`aluxweb-push`](aluxweb-push) | [![crates.io][v-push]][c-push] [![docs.rs][d-push]][r-push] | Push subscriptions and notifying them, no push service |
+| [`aluxweb-httpcall`](aluxweb-httpcall) | [![crates.io][v-httpcall]][c-httpcall] [![docs.rs][d-httpcall]][r-httpcall] | An HTTP call as a value, no client |
+| [`aluxweb-auth`](aluxweb-auth) | [![crates.io][v-auth]][c-auth] [![docs.rs][d-auth]][r-auth] | Authentication and authorization, no credential store |
+| [`aluxweb-proxy`](aluxweb-proxy) | [![crates.io][v-proxy]][c-proxy] [![docs.rs][d-proxy]][r-proxy] | A gate in front of a service, no server |
+| [`aluxweb-webroot`](aluxweb-webroot) | [![crates.io][v-webroot]][c-webroot] [![docs.rs][d-webroot]][r-webroot] | A site built ahead of time, as files, no file system |
+
 ## Interpretations
 
 These crates are interpreters, or implementations, of the specifications above. They consume a
@@ -125,6 +141,17 @@ Shared HTTP support:
 | --- | --- | --- |
 | [`alux-source-syn`](crates/alux-source-syn) | [![crates.io][v-source-syn]][c-source-syn] [![docs.rs][d-source-syn]][r-source-syn] | a reading of Rust source with [syn](https://docs.rs/syn), syntax only |
 | [`alux-source-index`](crates/alux-source-index) | [![crates.io][v-source-index]][c-source-index] [![docs.rs][d-source-index]][r-source-index] | plain values that answer questions |
+
+### Of a web specification
+
+| Crate | | Interprets its specification as |
+| --- | --- | --- |
+| [`aluxweb-encoding-plain`](crates/aluxweb-encoding-plain) | [![crates.io][v-encoding-plain]][c-encoding-plain] [![docs.rs][d-encoding-plain]][r-encoding-plain] | encodings by their alphabets alone |
+| [`aluxweb-origin-memory`](crates/aluxweb-origin-memory) | [![crates.io][v-origin-memory]][c-origin-memory] [![docs.rs][d-origin-memory]][r-origin-memory] | origins in memory |
+| [`aluxweb-ws-bytes`](crates/aluxweb-ws-bytes) | [![crates.io][v-ws-bytes]][c-ws-bytes] [![docs.rs][d-ws-bytes]][r-ws-bytes] | RFC 6455 frames and sessions over bytes |
+| [`aluxweb-push-webpush`](crates/aluxweb-push-webpush) | [![crates.io][v-push-webpush]][c-push-webpush] [![docs.rs][d-push-webpush]][r-push-webpush] | pushes sent over Web Push with RustCrypto and ureq |
+| [`aluxweb-httpcall-rust`](crates/aluxweb-httpcall-rust) | [![crates.io][v-httpcall-rust]][c-httpcall-rust] [![docs.rs][d-httpcall-rust]][r-httpcall-rust] | Rust calls to `alux-http` programs |
+| [`aluxweb-httpcall-serde`](crates/aluxweb-httpcall-serde) | [![crates.io][v-httpcall-serde]][c-httpcall-serde] [![docs.rs][d-httpcall-serde]][r-httpcall-serde] | calls whose replies read as JSON with serde |
 
 ### Other interpretations
 
@@ -376,3 +403,63 @@ Packages are licensed under MIT. `just release <crate>:<level>...` bumps, publis
 [c-rpsee]: https://crates.io/crates/alux-jsonrpc-jsonrpsee
 [d-rpsee]: https://docs.rs/alux-jsonrpc-jsonrpsee/badge.svg
 [r-rpsee]: https://docs.rs/alux-jsonrpc-jsonrpsee
+[v-encoding]: https://img.shields.io/crates/v/aluxweb-encoding
+[c-encoding]: https://crates.io/crates/aluxweb-encoding
+[d-encoding]: https://docs.rs/aluxweb-encoding/badge.svg
+[r-encoding]: https://docs.rs/aluxweb-encoding
+[v-origin]: https://img.shields.io/crates/v/aluxweb-origin
+[c-origin]: https://crates.io/crates/aluxweb-origin
+[d-origin]: https://docs.rs/aluxweb-origin/badge.svg
+[r-origin]: https://docs.rs/aluxweb-origin
+[v-ws]: https://img.shields.io/crates/v/aluxweb-ws
+[c-ws]: https://crates.io/crates/aluxweb-ws
+[d-ws]: https://docs.rs/aluxweb-ws/badge.svg
+[r-ws]: https://docs.rs/aluxweb-ws
+[v-webpush]: https://img.shields.io/crates/v/aluxweb-webpush
+[c-webpush]: https://crates.io/crates/aluxweb-webpush
+[d-webpush]: https://docs.rs/aluxweb-webpush/badge.svg
+[r-webpush]: https://docs.rs/aluxweb-webpush
+[v-push]: https://img.shields.io/crates/v/aluxweb-push
+[c-push]: https://crates.io/crates/aluxweb-push
+[d-push]: https://docs.rs/aluxweb-push/badge.svg
+[r-push]: https://docs.rs/aluxweb-push
+[v-httpcall]: https://img.shields.io/crates/v/aluxweb-httpcall
+[c-httpcall]: https://crates.io/crates/aluxweb-httpcall
+[d-httpcall]: https://docs.rs/aluxweb-httpcall/badge.svg
+[r-httpcall]: https://docs.rs/aluxweb-httpcall
+[v-auth]: https://img.shields.io/crates/v/aluxweb-auth
+[c-auth]: https://crates.io/crates/aluxweb-auth
+[d-auth]: https://docs.rs/aluxweb-auth/badge.svg
+[r-auth]: https://docs.rs/aluxweb-auth
+[v-proxy]: https://img.shields.io/crates/v/aluxweb-proxy
+[c-proxy]: https://crates.io/crates/aluxweb-proxy
+[d-proxy]: https://docs.rs/aluxweb-proxy/badge.svg
+[r-proxy]: https://docs.rs/aluxweb-proxy
+[v-webroot]: https://img.shields.io/crates/v/aluxweb-webroot
+[c-webroot]: https://crates.io/crates/aluxweb-webroot
+[d-webroot]: https://docs.rs/aluxweb-webroot/badge.svg
+[r-webroot]: https://docs.rs/aluxweb-webroot
+[v-encoding-plain]: https://img.shields.io/crates/v/aluxweb-encoding-plain
+[c-encoding-plain]: https://crates.io/crates/aluxweb-encoding-plain
+[d-encoding-plain]: https://docs.rs/aluxweb-encoding-plain/badge.svg
+[r-encoding-plain]: https://docs.rs/aluxweb-encoding-plain
+[v-origin-memory]: https://img.shields.io/crates/v/aluxweb-origin-memory
+[c-origin-memory]: https://crates.io/crates/aluxweb-origin-memory
+[d-origin-memory]: https://docs.rs/aluxweb-origin-memory/badge.svg
+[r-origin-memory]: https://docs.rs/aluxweb-origin-memory
+[v-ws-bytes]: https://img.shields.io/crates/v/aluxweb-ws-bytes
+[c-ws-bytes]: https://crates.io/crates/aluxweb-ws-bytes
+[d-ws-bytes]: https://docs.rs/aluxweb-ws-bytes/badge.svg
+[r-ws-bytes]: https://docs.rs/aluxweb-ws-bytes
+[v-push-webpush]: https://img.shields.io/crates/v/aluxweb-push-webpush
+[c-push-webpush]: https://crates.io/crates/aluxweb-push-webpush
+[d-push-webpush]: https://docs.rs/aluxweb-push-webpush/badge.svg
+[r-push-webpush]: https://docs.rs/aluxweb-push-webpush
+[v-httpcall-rust]: https://img.shields.io/crates/v/aluxweb-httpcall-rust
+[c-httpcall-rust]: https://crates.io/crates/aluxweb-httpcall-rust
+[d-httpcall-rust]: https://docs.rs/aluxweb-httpcall-rust/badge.svg
+[r-httpcall-rust]: https://docs.rs/aluxweb-httpcall-rust
+[v-httpcall-serde]: https://img.shields.io/crates/v/aluxweb-httpcall-serde
+[c-httpcall-serde]: https://crates.io/crates/aluxweb-httpcall-serde
+[d-httpcall-serde]: https://docs.rs/aluxweb-httpcall-serde/badge.svg
+[r-httpcall-serde]: https://docs.rs/aluxweb-httpcall-serde

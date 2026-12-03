@@ -1,0 +1,31 @@
+[package]
+name = "aluxweb-auth"
+version = "0.1.0"
+description = "Credential authentication and capability authorization"
+documentation = "https://docs.rs/aluxweb-auth"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[features]
+# Compiles the laws every interpreter must satisfy, for that interpreter's tests.
+laws = ["dep:alux-laws", "dep:anyhow"]
+
+[package.metadata.docs.rs]
+features = ["laws"]
+
+[lints]
+workspace = true
+
+[dependencies]
+alux-ext.workspace = true
+alux-laws = { workspace = true, optional = true }
+anyhow = { workspace = true, optional = true }
+
+[dev-dependencies]
+alux-laws-check.workspace = true
+aluxweb-auth = { path = ".", features = ["laws"] }
