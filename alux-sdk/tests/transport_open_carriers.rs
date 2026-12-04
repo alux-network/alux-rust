@@ -20,6 +20,7 @@ trait Registry {
     type Peer: Clone + Send;
     /// What is kept for one.
     type Record: Send;
+
     /// States a value, so a caller asks for it.
     async fn admit(&self, peer: Self::Peer) -> usize;
     /// States a value carrying a carrier of its own.
@@ -114,6 +115,7 @@ async fn the_carried_algebra_can_be_waited_on_elsewhere() {
 trait Ledger {
     /// What is entered.
     type Entry;
+
     /// States a value carrying the carrier.
     async fn enter(&self, entry: Self::Entry) -> Self::Entry;
 }
@@ -162,6 +164,7 @@ where
 {
     /// Who is looked up.
     type Name;
+
     /// States a value, so the proxy asks for it.
     async fn look_up(&self, name: Self::Name) -> usize;
 }
@@ -233,6 +236,7 @@ mod named_apart {
     {
         /// What is refused.
         type Error: Error;
+
         /// States the refusal of one code.
         async fn fail(&self, code: u8) -> Self::Error;
     }
@@ -272,6 +276,7 @@ mod named_apart {
     trait Reported {
         /// What is reported.
         type Error: Error;
+
         /// States the length of one report.
         async fn report(&self, error: <Self as Reported>::Error) -> usize;
     }
@@ -316,6 +321,7 @@ mod named_apart {
     trait Excused {
         /// What is excused.
         type Error: Error;
+
         /// States the length of one excuse.
         async fn excuse(&self, error: <Self as Excused>::Error) -> usize;
     }

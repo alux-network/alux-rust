@@ -476,6 +476,7 @@ fn a_law_returning_a_result() {
 /// A store whose keys are an associated type.
 trait Keyed {
     type Key;
+
     fn insert(&mut self, key: Self::Key);
     fn holds(&self, key: &Self::Key) -> bool;
 }
@@ -724,6 +725,7 @@ fn a_suite_over_a_length_lists_its_laws() {
 mod sampled {
     use super::*;
     use alux_laws_check::Tier;
+    use proptest::strategy::Strategy as _;
 
     /// Each drawn input gets a fresh subject, like each pinned one.
     #[test]
@@ -742,6 +744,25 @@ mod sampled {
         Good::default.check().sampled(1u8..=9).inputs(pinned).tier(Tier::Strict).obeys(counter_step_laws());
         assert_eq!(STEP_CALLS.with(Cell::get), pinned().len() + 64);
         assert_eq!(STABLE_CALLS.with(Cell::get), pinned().len() + 64);
+    }
+
+    /// A draw the precondition leaves out is drawn again, so a law gets as many applied cases as
+    /// the tier allows from its own `given!`, with no filter on the strategy.
+    #[test]
+    fn a_precondition_draws_again_until_the_cases_apply() {
+        let verdicts = Good::default.check().sampled(0u8..20).tier(Tier::Strict).verdicts(&even_bump_laws());
+        assert_eq!(verdicts[0].applied(), 64);
+        assert!(verdicts[0].vacuous > 0, "{:?}", verdicts[0]);
+        assert_eq!(verdicts[0].reached, verdicts[0].applied() + verdicts[0].vacuous);
+    }
+
+    /// Drawing again is bounded: a strategy the precondition leaves out entirely stops after 16
+    /// draws per case, and the law applied to no input.
+    #[test]
+    fn drawing_again_stops_when_nothing_applies() {
+        let odd = (0u8..100).prop_map(|n| n | 1);
+        let verdicts = Good::default.check().sampled(odd).tier(Tier::Strict).verdicts(&even_bump_laws());
+        assert_eq!((verdicts[0].reached, verdicts[0].applied()), (64 * 16, 0));
     }
 
     /// Sampling no cases is refused when the run is set up, not discovered when it passes.

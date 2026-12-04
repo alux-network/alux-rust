@@ -20,7 +20,7 @@ cases.check_each(|&C| -> S)             a run on a subject per case; a law holds
   .obeys(laws) / .caught_by(laws)       checks, and panics with one report
 ```
 
-Inputs are found by type, so the order of `.inputs` and `.sampled` does not matter, and one set of laws may take different inputs. Sampling needs the `proptest` feature.
+Inputs are found by type, so the order of `.inputs` and `.sampled` does not matter, and one set of laws may take different inputs. Sampling needs the `proptest` feature. A drawn input a law's `given!` leaves out is drawn again, up to 16 draws per case, so each law gets its sampled cases from its own precondition and a strategy needs no filter for it.
 
 A mutant is a subject built wrong on purpose, and the same suite reads it in a second regime: `obeys` checks that every law holds on a reference, and `caught_by` checks that a law breaks on a mutant. The laws stay the same in both. To pin down which laws catch a mutant, state them in a block of their own, a suite drawn by meaning, and check the mutant `caught_by` that block and `obeys` the others.
 

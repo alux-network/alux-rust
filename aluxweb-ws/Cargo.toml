@@ -1,0 +1,20 @@
+[package]
+name = "aluxweb-ws"
+version = "0.1.0"
+description = "The WebSocket protocol: handshake, frames, and sessions, with no I/O"
+documentation = "https://docs.rs/aluxweb-ws"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+alux-ext.workspace = true
+aluxweb-encoding.workspace = true
+aluxweb-origin.workspace = true

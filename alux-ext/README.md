@@ -220,6 +220,7 @@ impl<Context: ?Sized> core::default::Default for Op_value_plus<Context> {
 impl<Context> ::alux_ext::OperationAlg for Op_value_plus<Context> {
     type Context = Context;
     type Args = (u32,);
+
     const ARG_NAMES: &'static [&'static str] = &["increment"];
 }
 

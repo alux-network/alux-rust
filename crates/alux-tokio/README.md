@@ -145,6 +145,7 @@ use std::num::NonZeroUsize;
 trait Registry {
     /// Who is admitted, chosen by whoever runs the registry.
     type Peer: Send;
+
     /// States a value, so a caller asks and waits for it.
     async fn admit(&self, peer: Self::Peer) -> usize;
     /// States none, so a caller sends and does not stay.

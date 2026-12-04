@@ -17,15 +17,15 @@ workspace = true
 [dependencies]
 alux-ext.workspace = true
 alux-http.workspace = true
-alux-http-parts.workspace = true
 alux-http-hyper.workspace = true
+alux-http-parts.workspace = true
 axum.workspace = true
 futures.workspace = true
+hyper-util = { workspace = true, features = ["service"] }
 serde.workspace = true
 serde_urlencoded.workspace = true
-tower.workspace = true
 tokio.workspace = true
-hyper-util = { workspace = true, features = ["service"] }
+tower.workspace = true
 
 [dev-dependencies]
 alux-http-conformance.workspace = true

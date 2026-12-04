@@ -1,0 +1,37 @@
+[package]
+name = "aluxweb-push-webpush"
+version = "0.1.0"
+description = "Push notifications sent over the Web Push protocol, with VAPID and aes128gcm encryption"
+documentation = "https://docs.rs/aluxweb-push-webpush"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+aes-gcm.workspace = true
+aluxweb-encoding.workspace = true
+aluxweb-encoding-plain.workspace = true
+aluxweb-origin.workspace = true
+aluxweb-origin-memory.workspace = true
+aluxweb-push.workspace = true
+aluxweb-webpush.workspace = true
+hmac.workspace = true
+p256 = { workspace = true, features = ["alloc"] }
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+ureq.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+alux-laws-check.workspace = true
+aluxweb-webpush = { workspace = true, features = ["laws"] }
+anyhow.workspace = true

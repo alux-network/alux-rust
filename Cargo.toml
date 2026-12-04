@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["alux-*", "crates/alux-*", "macros/alux-*", "examples/*"]
-default-members = ["alux-*", "crates/alux-*", "macros/alux-*"]
+members = ["alux-*", "aluxweb-*", "aluxdb-*", "crates/alux-*", "crates/aluxweb-*", "crates/aluxdb-*", "macros/alux-*", "examples/*"]
+default-members = ["alux-*", "aluxweb-*", "aluxdb-*", "crates/alux-*", "crates/aluxweb-*", "crates/aluxdb-*", "macros/alux-*"]
 
 [workspace.package]
 authors = ["Tomislav Grospic <grospic@gmail.com>"]
@@ -35,9 +35,6 @@ alux-http-salvo = { version = "0.5.0", path = "crates/alux-http-salvo" }
 alux-http-text = { version = "0.7.0", path = "crates/alux-http-text" }
 alux-http-typescript = { version = "0.3.0", path = "crates/alux-http-typescript" }
 alux-http-warp = { version = "0.3.0", path = "crates/alux-http-warp" }
-alux-source = { version = "0.1.0", path = "alux-source" }
-alux-source-index = { version = "0.1.0", path = "crates/alux-source-index" }
-alux-source-syn = { version = "0.1.0", path = "crates/alux-source-syn" }
 alux-jsonrpc = { version = "0.5.0", path = "alux-jsonrpc" }
 alux-jsonrpc-direct = { version = "0.4.0", path = "crates/alux-jsonrpc-direct" }
 alux-jsonrpc-jsonrpsee = { version = "0.5.0", path = "crates/alux-jsonrpc-jsonrpsee" }
@@ -56,43 +53,82 @@ alux-shape-syn = { version = "0.1.0", path = "crates/alux-shape-syn" }
 alux-shape-term = { version = "0.3.1", path = "crates/alux-shape-term" }
 alux-shape-text = { version = "0.3.1", path = "crates/alux-shape-text" }
 alux-shape-typescript = { version = "0.3.1", path = "crates/alux-shape-typescript" }
+alux-source = { version = "0.1.0", path = "alux-source" }
+alux-source-index = { version = "0.1.0", path = "crates/alux-source-index" }
+alux-source-syn = { version = "0.1.0", path = "crates/alux-source-syn" }
 alux-tokio = { version = "0.7.0", path = "crates/alux-tokio" }
 alux-traversable = { version = "0.3.1", path = "alux-traversable" }
+aluxdb-migration = { version = "0.1.0", path = "aluxdb-migration" }
+aluxdb-migration-memory = { version = "0.1.0", path = "crates/aluxdb-migration-memory" }
+aluxdb-migration-sqlite = { version = "0.1.0", path = "crates/aluxdb-migration-sqlite" }
+aluxdb-query = { version = "0.1.0", path = "aluxdb-query" }
+aluxdb-query-memory = { version = "0.1.0", path = "crates/aluxdb-query-memory" }
+aluxdb-query-sqlite = { version = "0.1.0", path = "crates/aluxdb-query-sqlite" }
+aluxdb-query-value = { version = "0.1.0", path = "crates/aluxdb-query-value" }
+aluxdb-schema = { version = "0.1.0", path = "aluxdb-schema" }
+aluxdb-schema-ruby = { version = "0.1.0", path = "crates/aluxdb-schema-ruby" }
+aluxdb-schema-sqlite = { version = "0.1.0", path = "crates/aluxdb-schema-sqlite" }
+aluxweb-auth = { version = "0.1.0", path = "aluxweb-auth" }
+aluxweb-encoding = { version = "0.1.0", path = "aluxweb-encoding" }
+aluxweb-encoding-plain = { version = "0.1.0", path = "crates/aluxweb-encoding-plain" }
+aluxweb-httpcall = { version = "0.1.0", path = "aluxweb-httpcall" }
+aluxweb-httpcall-rust = { version = "0.1.0", path = "crates/aluxweb-httpcall-rust" }
+aluxweb-httpcall-serde = { version = "0.1.0", path = "crates/aluxweb-httpcall-serde" }
+aluxweb-origin = { version = "0.1.0", path = "aluxweb-origin" }
+aluxweb-origin-memory = { version = "0.1.0", path = "crates/aluxweb-origin-memory" }
+aluxweb-proxy = { version = "0.1.0", path = "aluxweb-proxy" }
+aluxweb-push = { version = "0.1.0", path = "aluxweb-push" }
+aluxweb-push-webpush = { version = "0.1.0", path = "crates/aluxweb-push-webpush" }
+aluxweb-webpush = { version = "0.1.0", path = "aluxweb-webpush" }
+aluxweb-webroot = { version = "0.1.0", path = "aluxweb-webroot" }
+aluxweb-ws = { version = "0.1.0", path = "aluxweb-ws" }
+aluxweb-ws-bytes = { version = "0.1.0", path = "crates/aluxweb-ws-bytes" }
 
 actix-web = "4"
+aes-gcm = { version = "0.11", default-features = false, features = ["aes", "alloc"] }
 anyhow = "1"
 axum = { version = "0.8", features = ["multipart"] }
+base64 = "0.23"
 bytes = "1"
 clap = { version = "4.6", default-features = false, features = ["std", "help", "usage", "error-context", "suggestions", "string"] }
 criterion = "0.8"
+derive-new = "0.7"
+derive_more = { version = "2", features = ["deref", "deref_mut", "from"] }
+futures = "0.3"
+hmac = "0.13"
 http-body-util = "0.1"
 hyper = "1"
-log = "0.4"
 hyper-util = { version = "0.1", features = ["server", "tokio"] }
-derive_more = { version = "2", features = ["deref", "deref_mut", "from"] }
-derive-new = "0.7"
-futures = "0.3"
 jsonrpsee = { version = "0.26", features = ["server", "macros"] }
+log = "0.4"
 mockall = "0.15"
 multer = "3"
+p256 = { version = "0.14", default-features = false, features = ["ecdsa"] }
 paste = "1"
 poem = { version = "3", features = ["multipart"] }
 poem-openapi = "5"
 proc-macro2 = "1"
 proptest = "1"
 quote = "1"
+rand = "0.10"
 rocket = "0.5"
+rusqlite = { version = "0.41", features = ["bundled"] }
 salvo = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_urlencoded = "0.7"
+sha1 = "0.11"
+sha2 = "0.11"
 syn = { version = "3", features = ["full", "visit", "visit-mut"] }
+tempfile = "3"
 thiserror = "2"
-trait-set = "0.5"
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
 tokio-stream = "0.1"
 tokio-util = { version = "0.7", features = ["io"] }
 tower = { version = "0.5", features = ["util"] }
+trait-set = "0.5"
+ureq = { version = "3", features = ["json"] }
+url = "2"
 warp = { version = "0.4", default-features = false, features = ["server"] }
 
 [workspace.lints.rust]

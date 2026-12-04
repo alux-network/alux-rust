@@ -1,0 +1,31 @@
+[package]
+name = "aluxdb-migration-sqlite"
+version = "0.1.0"
+description = "Interprets migration plans in SQLite with a completion ledger and baseline adoption"
+documentation = "https://docs.rs/aluxdb-migration-sqlite"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+alux-shape.workspace = true
+aluxdb-migration.workspace = true
+aluxdb-query.workspace = true
+aluxdb-query-sqlite.workspace = true
+aluxdb-query-value.workspace = true
+aluxdb-schema.workspace = true
+aluxdb-schema-sqlite.workspace = true
+anyhow.workspace = true
+rusqlite.workspace = true
+
+[dev-dependencies]
+alux-laws-check.workspace = true
+aluxdb-migration = { workspace = true, features = ["laws"] }
+tempfile.workspace = true

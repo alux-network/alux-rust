@@ -1,0 +1,30 @@
+[package]
+name = "aluxweb-encoding"
+version = "0.1.0"
+description = "Writing bytes as text and reading them back: base64, base64url, and percent-encoding"
+documentation = "https://docs.rs/aluxweb-encoding"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[features]
+# Compiles the laws every interpreter must satisfy, for that interpreter's tests.
+laws = ["dep:alux-laws", "dep:anyhow"]
+
+[package.metadata.docs.rs]
+features = ["laws"]
+
+[lints]
+workspace = true
+
+[dependencies]
+alux-ext.workspace = true
+alux-laws = { workspace = true, optional = true }
+anyhow = { workspace = true, optional = true }
+
+[dev-dependencies]
+aluxweb-encoding = { path = ".", features = ["laws"] }

@@ -21,16 +21,16 @@ alux-http-hyper.workspace = true
 alux-http-parts.workspace = true
 bytes.workspace = true
 futures.workspace = true
+hyper-util = { workspace = true, features = ["service"] }
 serde.workspace = true
 serde_json.workspace = true
 serde_urlencoded.workspace = true
-warp.workspace = true
 tokio.workspace = true
-hyper-util = { workspace = true, features = ["service"] }
+warp.workspace = true
 
 [dev-dependencies]
 alux-http-conformance.workspace = true
-warp = { workspace = true, features = ["test"] }
 alux-http-direct.workspace = true
 alux-http-text.workspace = true
 tokio.workspace = true
+warp = { workspace = true, features = ["test"] }

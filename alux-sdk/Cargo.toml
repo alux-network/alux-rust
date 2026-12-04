@@ -19,8 +19,8 @@ paste.workspace = true
 
 [dev-dependencies]
 mockall.workspace = true
-tokio = { workspace = true, features = ["macros", "rt", "sync"] }
 proptest.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "sync"] }
 
 [lints]
 workspace = true
