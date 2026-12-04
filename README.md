@@ -41,15 +41,15 @@ What a web service speaks and serves: encodings, origins, WebSocket, Web Push, H
 
 | Crate | | Responsibility |
 | --- | --- | --- |
-| [`aluxweb-encoding`](aluxweb-encoding) | [![crates.io][v-encoding]][c-encoding] [![docs.rs][d-encoding]][r-encoding] | base64, base64url, and percent-encoding, no codec library |
-| [`aluxweb-origin`](aluxweb-origin) | [![crates.io][v-origin]][c-origin] [![docs.rs][d-origin]][r-origin] | Web origins as RFC 6454 states them |
+| [`aluxweb-encoding`](aluxweb-encoding) | [![crates.io][v-encoding]][c-encoding] [![docs.rs][d-encoding]][r-encoding] | base64, base64url, percent-encoding<br>no codec library |
+| [`aluxweb-origin`](aluxweb-origin) | [![crates.io][v-origin]][c-origin] [![docs.rs][d-origin]][r-origin] | Web origins, RFC 6454 |
 | [`aluxweb-ws`](aluxweb-ws) | [![crates.io][v-ws]][c-ws] [![docs.rs][d-ws]][r-ws] | The WebSocket protocol, no I/O |
-| [`aluxweb-webpush`](aluxweb-webpush) | [![crates.io][v-webpush]][c-webpush] [![docs.rs][d-webpush]][r-webpush] | Web Push encryption and VAPID, no crypto library |
-| [`aluxweb-push`](aluxweb-push) | [![crates.io][v-push]][c-push] [![docs.rs][d-push]][r-push] | Push subscriptions and notifying them, no push service |
+| [`aluxweb-webpush`](aluxweb-webpush) | [![crates.io][v-webpush]][c-webpush] [![docs.rs][d-webpush]][r-webpush] | Web Push encryption and VAPID<br>no crypto library |
+| [`aluxweb-push`](aluxweb-push) | [![crates.io][v-push]][c-push] [![docs.rs][d-push]][r-push] | Push subscriptions and notifying them<br>no push service |
 | [`aluxweb-httpcall`](aluxweb-httpcall) | [![crates.io][v-httpcall]][c-httpcall] [![docs.rs][d-httpcall]][r-httpcall] | An HTTP call as a value, no client |
-| [`aluxweb-auth`](aluxweb-auth) | [![crates.io][v-auth]][c-auth] [![docs.rs][d-auth]][r-auth] | Authentication and authorization, no credential store |
+| [`aluxweb-auth`](aluxweb-auth) | [![crates.io][v-auth]][c-auth] [![docs.rs][d-auth]][r-auth] | Authentication and authorization<br>no credential store |
 | [`aluxweb-proxy`](aluxweb-proxy) | [![crates.io][v-proxy]][c-proxy] [![docs.rs][d-proxy]][r-proxy] | A gate in front of a service, no server |
-| [`aluxweb-webroot`](aluxweb-webroot) | [![crates.io][v-webroot]][c-webroot] [![docs.rs][d-webroot]][r-webroot] | A site built ahead of time, as files, no file system |
+| [`aluxweb-webroot`](aluxweb-webroot) | [![crates.io][v-webroot]][c-webroot] [![docs.rs][d-webroot]][r-webroot] | A site built ahead of time, as files<br>no file system |
 
 ### Databases
 
@@ -59,7 +59,7 @@ What a database holds and how it changes: schemas, queries over shaped tables, a
 | --- | --- | --- |
 | [`aluxdb-schema`](aluxdb-schema) | [![crates.io][v-schema]][c-schema] [![docs.rs][d-schema]][r-schema] | Relational database schemas, no database |
 | [`aluxdb-query`](aluxdb-query) | [![crates.io][v-query]][c-query] [![docs.rs][d-query]][r-query] | Querying shaped tables, no store |
-| [`aluxdb-migration`](aluxdb-migration) | [![crates.io][v-migration]][c-migration] [![docs.rs][d-migration]][r-migration] | Migrations applied once and in order, no database |
+| [`aluxdb-migration`](aluxdb-migration) | [![crates.io][v-migration]][c-migration] [![docs.rs][d-migration]][r-migration] | Migrations applied once and in order<br>no database |
 
 ## Interpretations
 
@@ -158,10 +158,10 @@ Shared HTTP support:
 | --- | --- | --- |
 | [`aluxweb-encoding-plain`](crates/aluxweb-encoding-plain) | [![crates.io][v-encoding-plain]][c-encoding-plain] [![docs.rs][d-encoding-plain]][r-encoding-plain] | encodings by their alphabets alone |
 | [`aluxweb-origin-memory`](crates/aluxweb-origin-memory) | [![crates.io][v-origin-memory]][c-origin-memory] [![docs.rs][d-origin-memory]][r-origin-memory] | origins in memory |
-| [`aluxweb-ws-bytes`](crates/aluxweb-ws-bytes) | [![crates.io][v-ws-bytes]][c-ws-bytes] [![docs.rs][d-ws-bytes]][r-ws-bytes] | RFC 6455 frames and sessions over bytes |
-| [`aluxweb-push-webpush`](crates/aluxweb-push-webpush) | [![crates.io][v-push-webpush]][c-push-webpush] [![docs.rs][d-push-webpush]][r-push-webpush] | pushes sent over Web Push with RustCrypto and ureq |
+| [`aluxweb-ws-bytes`](crates/aluxweb-ws-bytes) | [![crates.io][v-ws-bytes]][c-ws-bytes] [![docs.rs][d-ws-bytes]][r-ws-bytes] | RFC 6455 frames and sessions<br>over bytes |
+| [`aluxweb-push-webpush`](crates/aluxweb-push-webpush) | [![crates.io][v-push-webpush]][c-push-webpush] [![docs.rs][d-push-webpush]][r-push-webpush] | pushes sent over Web Push<br>with RustCrypto and ureq |
 | [`aluxweb-httpcall-rust`](crates/aluxweb-httpcall-rust) | [![crates.io][v-httpcall-rust]][c-httpcall-rust] [![docs.rs][d-httpcall-rust]][r-httpcall-rust] | Rust calls to `alux-http` programs |
-| [`aluxweb-httpcall-serde`](crates/aluxweb-httpcall-serde) | [![crates.io][v-httpcall-serde]][c-httpcall-serde] [![docs.rs][d-httpcall-serde]][r-httpcall-serde] | calls whose replies read as JSON with serde |
+| [`aluxweb-httpcall-serde`](crates/aluxweb-httpcall-serde) | [![crates.io][v-httpcall-serde]][c-httpcall-serde] [![docs.rs][d-httpcall-serde]][r-httpcall-serde] | replies read as JSON with serde |
 
 ### Of a database specification
 
