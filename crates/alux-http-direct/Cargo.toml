@@ -1,6 +1,6 @@
 [package]
 name = "alux-http-direct"
-version = "0.3.0"
+version = "0.3.1"
 description = "Direct interpretation of ALUX typed HTTP programs, with no framework"
 documentation = "https://docs.rs/alux-http-direct"
 authors.workspace = true

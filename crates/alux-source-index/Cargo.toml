@@ -1,6 +1,6 @@
 [package]
 name = "alux-source-index"
-version = "0.1.0"
+version = "0.1.1"
 description = "What Rust source declares, as plain values that answer questions"
 documentation = "https://docs.rs/alux-source-index"
 readme = "README.md"
