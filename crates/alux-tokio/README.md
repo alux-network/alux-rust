@@ -8,7 +8,7 @@ A sequential program says all of this with one syntax. `service.add(2)` is at on
 
 A channel is one name with two ends: operations are put on it at one end and stated at the other, **in the order they were put**. What may be put on it is one algebra's operations, and what comes back is that algebra's replies. The channel adds nothing to that vocabulary and understands none of it.
 
-Every operation goes onto the channel carrying **the name it is answered on**. Interpreting one always states something back — the value the method states, or the unit reply of a method that states none — so an operation and its reply are the two halves of one act, which is the capability [`alux-sdk`](https://docs.rs/alux-sdk#trait-algebras) states and this crate interprets:
+Every operation goes onto the channel carrying **the name it is answered on**. Interpreting one always states something back — the value the method states, or the method's own unit reply where it states none — so an operation and its reply are the two halves of one act, which is the capability [`alux-sdk`](https://docs.rs/alux-sdk#trait-algebras) states and this crate interprets:
 
 ```rust
 pub trait AlgebraCall<Operation, Reply> {
@@ -19,7 +19,7 @@ pub trait AlgebraCall<Operation, Reply> {
 
 Both halves travel to another task, so this crate states either capability for an operation and a reply that are `Send`. One channel carries one algebra, so the sender also states `AlgebraCarrier`, naming that operation and reply, which is what lets an algebra with open carriers read them off the sender.
 
-A reply is the interpreter's own value, and only interpreting the operation produces one, so holding a reply is **evidence the operation ran** — including the unit reply of a method that states no value. Nothing is stated once the interpreter is gone, which is an ordinary ending and not a failure.
+A reply is the interpreter's own value, and only interpreting the operation produces one, so holding a reply is **evidence the operation ran** — including the unit reply a method that states no value has of its own. Nothing is stated once the interpreter is gone, which is an ordinary ending and not a failure.
 
 `BoundedAlgebraSender` also carries an operation **nobody stays for**: `send` puts it on the stream and returns, and nothing an interpreter states comes back. It states whether anybody was there to take it, and what a lost reader means is left to the feed — one whose reader is meant to outlive it says so at the call.
 
