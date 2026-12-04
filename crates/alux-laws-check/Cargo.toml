@@ -1,6 +1,6 @@
 [package]
 name = "alux-laws-check"
-version = "0.1.0"
+version = "0.1.1"
 description = "Runs ALUX law suites on subjects and reports every law that broke"
 documentation = "https://docs.rs/alux-laws-check"
 readme = "README.md"

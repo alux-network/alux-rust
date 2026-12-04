@@ -1,6 +1,6 @@
 [package]
 name = "alux-source"
-version = "0.1.0"
+version = "0.1.1"
 description = "What Rust source declares: traits, impls, bounds and extensions, for any interpreter to read"
 documentation = "https://docs.rs/alux-source"
 readme = "README.md"
