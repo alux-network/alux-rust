@@ -71,6 +71,7 @@ aluxdb-schema-sqlite = { version = "0.1.0", path = "crates/aluxdb-schema-sqlite"
 aluxweb-acme = { version = "0.1.0", path = "aluxweb-acme" }
 aluxweb-acme-ca = { version = "0.1.0", path = "crates/aluxweb-acme-ca" }
 aluxweb-acme-http = { version = "0.1.0", path = "crates/aluxweb-acme-http" }
+aluxweb-acme-server = { version = "0.1.0", path = "crates/aluxweb-acme-server" }
 aluxweb-acme-sim = { version = "0.1.0", path = "crates/aluxweb-acme-sim" }
 aluxweb-auth = { version = "0.1.0", path = "aluxweb-auth" }
 aluxweb-encoding = { version = "0.1.0", path = "aluxweb-encoding" }
@@ -136,6 +137,8 @@ tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal
 tokio-stream = "0.1"
 tokio-util = { version = "0.7", features = ["io"] }
 tower = { version = "0.5", features = ["util"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 trait-set = "0.5"
 ureq = { version = "3", features = ["json"] }
 url = "2"

@@ -168,6 +168,7 @@ Shared HTTP support:
 | [`aluxweb-acme-sim`](crates/aluxweb-acme-sim) | [![crates.io][v-acme-sim]][c-acme-sim] [![docs.rs][d-acme-sim]][r-acme-sim] | issuance as plain values |
 | [`aluxweb-acme-ca`](crates/aluxweb-acme-ca) | [![crates.io][v-acme-ca]][c-acme-ca] [![docs.rs][d-acme-ca]][r-acme-ca] | a certificate authority<br>over P-256 keys |
 | [`aluxweb-acme-http`](crates/aluxweb-acme-http) | [![crates.io][v-acme-http]][c-acme-http] [![docs.rs][d-acme-http]][r-acme-http] | ACME over HTTP: a served<br>authority and a client |
+| [`aluxweb-acme-server`](crates/aluxweb-acme-server) | [![crates.io][v-acme-server]][c-acme-server] [![docs.rs][d-acme-server]][r-acme-server] | a certificate authority server<br>with real HTTP-01 checks |
 
 ### Of a database specification
 
@@ -515,6 +516,10 @@ Packages are licensed under MIT. `just release <crate>:<level>...` bumps, publis
 [c-acme-http]: https://crates.io/crates/aluxweb-acme-http
 [d-acme-http]: https://docs.rs/aluxweb-acme-http/badge.svg
 [r-acme-http]: https://docs.rs/aluxweb-acme-http
+[v-acme-server]: https://img.shields.io/crates/v/aluxweb-acme-server
+[c-acme-server]: https://crates.io/crates/aluxweb-acme-server
+[d-acme-server]: https://docs.rs/aluxweb-acme-server/badge.svg
+[r-acme-server]: https://docs.rs/aluxweb-acme-server
 [v-push-webpush]: https://img.shields.io/crates/v/aluxweb-push-webpush
 [c-push-webpush]: https://crates.io/crates/aluxweb-push-webpush
 [d-push-webpush]: https://docs.rs/aluxweb-push-webpush/badge.svg

@@ -1,0 +1,32 @@
+[package]
+name = "aluxweb-acme-server"
+version = "0.1.0"
+description = "Hosts an ACME certificate authority over HTTP, proving names with real HTTP-01 checks, for development and private networks"
+documentation = "https://docs.rs/aluxweb-acme-server"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+alux-http.workspace = true
+alux-http-direct.workspace = true
+alux-http-hyper.workspace = true
+aluxweb-acme.workspace = true
+aluxweb-acme-ca.workspace = true
+aluxweb-acme-http.workspace = true
+anyhow.workspace = true
+bytes.workspace = true
+http-body-util.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
