@@ -1,0 +1,32 @@
+[package]
+name = "aluxweb-acme-ca"
+version = "0.1.0"
+description = "An ACME certificate authority: P-256 keys, certificate requests, and certificates signed by a CA constrained to its zones"
+documentation = "https://docs.rs/aluxweb-acme-ca"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+aluxweb-acme.workspace = true
+base64.workspace = true
+rcgen = { workspace = true, features = ["x509-parser"] }
+rustls-pki-types.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+time.workspace = true
+x509-parser.workspace = true
+
+[dev-dependencies]
+alux-laws.workspace = true
+alux-laws-check.workspace = true
+aluxweb-acme = { workspace = true, features = ["laws"] }
+aluxweb-acme-sim.workspace = true
+anyhow.workspace = true

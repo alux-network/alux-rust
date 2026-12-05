@@ -1,0 +1,23 @@
+[package]
+name = "aluxweb-ratelimit-memory"
+version = "0.1.0"
+description = "Rate limits held in memory: a token bucket per key"
+documentation = "https://docs.rs/aluxweb-ratelimit-memory"
+authors.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+[dependencies]
+aluxweb-ratelimit.workspace = true
+
+[dev-dependencies]
+alux-laws.workspace = true
+alux-laws-check.workspace = true
+aluxweb-ratelimit = { workspace = true, features = ["laws"] }

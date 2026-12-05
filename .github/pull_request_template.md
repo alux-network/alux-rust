@@ -11,7 +11,6 @@ if it is implementation, documentation, or tooling only, say so. -->
 - [ ] Meaning before machinery: any semantic change moved the algebra or first-order syntax first
 - [ ] Laws, expansion checks, or cross-interpreter scenarios added/updated (if needed)
 - [ ] Documentation updated: crate docs, `ARCHITECTURE.md`, `AGENTS.md`, migration notes (if needed)
-- [ ] `just ci` passes
 - [ ] Ready for review (reviewers, labels, project/milestone, issues, ...)
 
 ## 📝 Additional notes
