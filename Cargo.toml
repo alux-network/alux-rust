@@ -68,6 +68,8 @@ aluxdb-query-value = { version = "0.1.0", path = "crates/aluxdb-query-value" }
 aluxdb-schema = { version = "0.1.0", path = "aluxdb-schema" }
 aluxdb-schema-ruby = { version = "0.1.0", path = "crates/aluxdb-schema-ruby" }
 aluxdb-schema-sqlite = { version = "0.1.0", path = "crates/aluxdb-schema-sqlite" }
+aluxweb-acme = { version = "0.1.0", path = "aluxweb-acme" }
+aluxweb-acme-sim = { version = "0.1.0", path = "crates/aluxweb-acme-sim" }
 aluxweb-auth = { version = "0.1.0", path = "aluxweb-auth" }
 aluxweb-encoding = { version = "0.1.0", path = "aluxweb-encoding" }
 aluxweb-encoding-plain = { version = "0.1.0", path = "crates/aluxweb-encoding-plain" }

@@ -37,7 +37,7 @@ What a surface means, with no interpreter in it. Each depends on `alux-ext` and,
 
 ### Web
 
-What a web service speaks and serves: encodings, origins, WebSocket, Web Push, HTTP calls, access, gates, prebuilt sites and rate limits.
+What a web service speaks and serves: encodings, origins, WebSocket, Web Push, HTTP calls, access, gates, prebuilt sites, rate limits and certificate issuance.
 
 | Crate | | Responsibility |
 | --- | --- | --- |
@@ -51,6 +51,7 @@ What a web service speaks and serves: encodings, origins, WebSocket, Web Push, H
 | [`aluxweb-proxy`](aluxweb-proxy) | [![crates.io][v-proxy]][c-proxy] [![docs.rs][d-proxy]][r-proxy] | A gate in front of a service, no server |
 | [`aluxweb-webroot`](aluxweb-webroot) | [![crates.io][v-webroot]][c-webroot] [![docs.rs][d-webroot]][r-webroot] | A site built ahead of time, as files<br>no file system |
 | [`aluxweb-ratelimit`](aluxweb-ratelimit) | [![crates.io][v-ratelimit]][c-ratelimit] [![docs.rs][d-ratelimit]][r-ratelimit] | How often each key may act<br>no clock or store |
+| [`aluxweb-acme`](aluxweb-acme) | [![crates.io][v-acme]][c-acme] [![docs.rs][d-acme]][r-acme] | Certificate issuance as ACME means it<br>no cryptography or network |
 
 ### Databases
 
@@ -164,6 +165,7 @@ Shared HTTP support:
 | [`aluxweb-httpcall-rust`](crates/aluxweb-httpcall-rust) | [![crates.io][v-httpcall-rust]][c-httpcall-rust] [![docs.rs][d-httpcall-rust]][r-httpcall-rust] | Rust calls to `alux-http` programs |
 | [`aluxweb-httpcall-serde`](crates/aluxweb-httpcall-serde) | [![crates.io][v-httpcall-serde]][c-httpcall-serde] [![docs.rs][d-httpcall-serde]][r-httpcall-serde] | replies read as JSON with serde |
 | [`aluxweb-ratelimit-memory`](crates/aluxweb-ratelimit-memory) | [![crates.io][v-ratelimit-memory]][c-ratelimit-memory] [![docs.rs][d-ratelimit-memory]][r-ratelimit-memory] | a token bucket per key, in memory |
+| [`aluxweb-acme-sim`](crates/aluxweb-acme-sim) | [![crates.io][v-acme-sim]][c-acme-sim] [![docs.rs][d-acme-sim]][r-acme-sim] | issuance as plain values |
 
 ### Of a database specification
 
@@ -491,10 +493,18 @@ Packages are licensed under MIT. `just release <crate>:<level>...` bumps, publis
 [c-ratelimit]: https://crates.io/crates/aluxweb-ratelimit
 [d-ratelimit]: https://docs.rs/aluxweb-ratelimit/badge.svg
 [r-ratelimit]: https://docs.rs/aluxweb-ratelimit
+[v-acme]: https://img.shields.io/crates/v/aluxweb-acme
+[c-acme]: https://crates.io/crates/aluxweb-acme
+[d-acme]: https://docs.rs/aluxweb-acme/badge.svg
+[r-acme]: https://docs.rs/aluxweb-acme
 [v-ratelimit-memory]: https://img.shields.io/crates/v/aluxweb-ratelimit-memory
 [c-ratelimit-memory]: https://crates.io/crates/aluxweb-ratelimit-memory
 [d-ratelimit-memory]: https://docs.rs/aluxweb-ratelimit-memory/badge.svg
 [r-ratelimit-memory]: https://docs.rs/aluxweb-ratelimit-memory
+[v-acme-sim]: https://img.shields.io/crates/v/aluxweb-acme-sim
+[c-acme-sim]: https://crates.io/crates/aluxweb-acme-sim
+[d-acme-sim]: https://docs.rs/aluxweb-acme-sim/badge.svg
+[r-acme-sim]: https://docs.rs/aluxweb-acme-sim
 [v-push-webpush]: https://img.shields.io/crates/v/aluxweb-push-webpush
 [c-push-webpush]: https://crates.io/crates/aluxweb-push-webpush
 [d-push-webpush]: https://docs.rs/aluxweb-push-webpush/badge.svg
