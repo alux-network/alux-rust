@@ -77,8 +77,8 @@ enum ObservationOp {
 /// One reply to an `Observation` operation.
 #[derive(Debug, PartialEq)]
 enum ObservationReply {
-    #[doc(hidden)]
-    __Unit,
+    /// States that `observed` was interpreted, which returns no value.
+    Observed,
 }
 
 /// Interprets one `Observation` operation at a time.
@@ -101,7 +101,7 @@ impl ObservationOp {
         match self {
             Self::Observed { value } => {
                 interpreter.observed(value);
-                ObservationReply::__Unit
+                ObservationReply::Observed
             }
         }
     }
@@ -111,7 +111,7 @@ impl ObservationOp {
 - **`ObservationOp`** is the operation as a value: one variant per method, one field per argument, and nothing else. No receiver, no return, no reply channel, no transport — which is what makes an operation something you can hold, compare, write down, queue, send somewhere, and interpret later or twice.
 - **`ObservationInterpreter`** is the interpreter contract: one method per operation, taking `&mut self` because interpreting one is what changes something, and returning the operation's own value directly.
 - **`ObservationOp::interpret`** is the fold, and it is generated rather than written: adding a method to the trait adds a variant, an interpreter method, and the arm between them at once, so a vocabulary and its interpreters cannot drift apart.
-- **`ObservationReply`** carries one variant per *returning* method, with `into_<method>` to take the value out. A method returning nothing still folds to something, which is what the hidden unit variant is for; here every method returns nothing, so that is all the reply has.
+- **`ObservationReply`** carries one variant per method, in the trait's order, so a reply names the operation it answers and a `match` over it needs no wildcard. A method returning a value states `Method(value)`, with `into_<method>` to take the value out. A method returning nothing still folds to something, which is its own unit variant `Method`, and it has no accessor because there is no value to take out; here the one method returns nothing, so `Observed` is all the reply has.
 
 Associated types are lifted rather than chosen: each one used by an argument becomes a parameter of `<Trait>Op`, each one used by a return becomes a parameter of `<Trait>Reply`, and the interpreter redeclares them — so the vocabulary states its carriers without picking them. Attribute arguments are copied to both enums, and one asynchronous method makes `interpret` asynchronous for every variant.
 
@@ -178,7 +178,7 @@ pub trait AlgebraCall<Operation, Reply> {
 
 The waiting is stated as a `Send` future, because an interpreter reached this way is elsewhere, and what is elsewhere is another task. An `async fn` in a trait states a future nobody can name, so nobody outside the capability could ask for that: it is stated where the capability is, or not at all.
 
-Interpreting an operation always states something — the value the method states, or the unit reply of a method that states none — so a caller holding a reply knows the operation ran. Nothing is stated where the interpreter is gone, which is an ordinary ending and not a failure: a method stating no value returns, and one stating a value panics, having promised a value that never came.
+Interpreting an operation always states something — the value the method states, or the method's own unit reply where it states none — so a caller holding a reply knows the operation ran. Nothing is stated where the interpreter is gone, which is an ordinary ending and not a failure: a method stating no value returns, and one stating a value panics, having promised a value that never came.
 
 A transport may also carry an operation nobody stays for; `alux-tokio` states that on the channel itself, for producers like a progress stream that nobody waits on.
 

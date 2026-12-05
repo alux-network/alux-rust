@@ -4,14 +4,16 @@
 //!
 //! - `<Trait>Op`, the operation as pure data: one variant per method and one field per argument.
 //!   It contains no receiver, return value, or reply channel, so interpreters can inspect it.
-//! - `<Trait>Reply`, one variant per returning method plus a hidden unit variant for void
-//!   operations.
+//! - `<Trait>Reply`, one variant per method, in the trait's order: a variant holding the value of a
+//!   method that returns one, and a unit variant for a method that returns none. A reply therefore
+//!   names the operation it answers, and the enum has no variant the trait does not state.
 //! - `<Trait>Interpreter`, the interpreter contract: one mutable-receiver method per operation that
 //!   returns the operation's value directly.
 //! - `<Trait>Op::interpret`, the generated fold that routes one variant to the corresponding interpreter
 //!   method and returns `<Trait>Reply`.
 //! - `<Trait>Op::<method>`, typed operation constructors.
-//! - `<Trait>Reply::into_<method>`, typed reply accessors.
+//! - `<Trait>Reply::into_<method>`, typed reply accessors, one per method that returns a value. A
+//!   method that returns none has no value to take out, so it has no accessor.
 //!
 //! Associated types are lifted according to where they occur. Each `Self::Associated` used in an
 //! argument becomes a generic parameter of `<Trait>Op`; each one used in a return becomes a generic
@@ -235,15 +237,25 @@ fn render_syntax(definition: &ItemTrait, attributes: &[Meta], algebra: &Algebra,
             #variant { #(#fields),* }
         }
     });
-    let reply_variants = algebra.methods.iter().filter_map(|method| {
-        let output = method.return_type.as_ref()?;
+    let reply_variants = algebra.methods.iter().map(|method| {
         let variant = &method.variant;
-        let doc = format!("Contains the reply to `{}`.", method.ident);
-        let output = rewrite(output, algebra, Naming::Bare);
-        Some(quote! {
-            #[doc = #doc]
-            #variant(#output)
-        })
+        method.return_type.as_ref().map_or_else(
+            || {
+                let doc = format!("States that `{}` was interpreted, which returns no value.", method.ident);
+                quote! {
+                    #[doc = #doc]
+                    #variant
+                }
+            },
+            |output| {
+                let doc = format!("Contains the reply to `{}`.", method.ident);
+                let output = rewrite(output, algebra, Naming::Bare);
+                quote! {
+                    #[doc = #doc]
+                    #variant(#output)
+                }
+            },
+        )
     });
 
     quote! {
@@ -256,9 +268,7 @@ fn render_syntax(definition: &ItemTrait, attributes: &[Meta], algebra: &Algebra,
         #(#[#attributes])*
         #[doc = #reply_doc]
         #visibility enum #reply #reply_generics {
-            #(#reply_variants,)*
-            #[doc(hidden)]
-            __Unit,
+            #(#reply_variants),*
         }
     }
 }
@@ -320,12 +330,6 @@ fn render_operation(definition: &ItemTrait, algebra: &Algebra, names: &Names) ->
             }
         }
     });
-    let unit_reply = if algebra.reply_associated_types.is_empty() {
-        quote!(#reply::__Unit)
-    } else {
-        let associated = &algebra.reply_associated_types;
-        quote!(#reply::<#(Interpreter::#associated),*>::__Unit)
-    };
     let call_arms = algebra.methods.iter().map(|method| {
         let variant = &method.variant;
         let ident = &method.ident;
@@ -340,7 +344,7 @@ fn render_operation(definition: &ItemTrait, algebra: &Algebra, names: &Names) ->
             quote! {
                 Self::#variant { #(#arguments),* } => {
                     interpreter.#ident(#(#arguments),*)#await_result;
-                    #unit_reply
+                    #reply::#variant
                 },
             }
         }
@@ -398,19 +402,22 @@ fn render_reply(definition: &ItemTrait, algebra: &Algebra, names: &Names) -> Tok
     let visibility = &definition.vis;
     let reply = &names.reply;
     let reply_generics = generics(&algebra.reply_associated_types);
+    // The reply of an algebra with one method has one variant, so no other could be held.
+    let lone = algebra.methods.len() == 1;
     let accessors = algebra.methods.iter().filter_map(|method| {
         let output = method.return_type.as_ref()?;
         let variant = &method.variant;
         let accessor = format_ident!("into_{}", method.ident);
         let doc = format!("Extracts the reply to `{}`.", method.ident);
         let panic = format!("`{accessor}` called on a different reply variant");
+        let other = (!lone).then(|| quote!(_ => panic!(#panic),));
         let output = rewrite(output, algebra, Naming::Bare);
         Some(quote! {
             #[doc = #doc]
             #visibility fn #accessor(self) -> #output {
                 match self {
                     Self::#variant(value) => value,
-                    _ => panic!(#panic),
+                    #other
                 }
             }
         })
@@ -921,6 +928,84 @@ mod tests {
 
     fn expand(attribute: TokenStream, definition: TokenStream) -> String {
         trait_algebra_internal(attribute, &syn::parse2(definition).unwrap()).to_string()
+    }
+
+    #[test]
+    fn every_operation_has_its_own_reply_variant() {
+        let output = expand(
+            quote!(),
+            quote! {
+                trait Counter {
+                    fn increment(&self, by: u32) -> u32;
+                    fn note(&self, text: String);
+                }
+            },
+        );
+
+        assert!(
+            output.contains(
+                "enum CounterReply { # [doc = \"Contains the reply to `increment`.\"] Increment (u32) , # [doc = \"States \
+                 that `note` was interpreted, which returns no value.\"] Note }"
+            ),
+            "{output}"
+        );
+        assert!(
+            output.contains(
+                "Self :: Increment { by } => CounterReply :: Increment (interpreter . increment (by)) , Self :: Note { \
+                 text } => { interpreter . note (text) ; CounterReply :: Note } ,"
+            ),
+            "{output}"
+        );
+        assert!(!output.contains("fn into_note"), "{output}");
+    }
+
+    #[test]
+    fn an_algebra_whose_methods_all_return_states_no_other_reply_variant() {
+        let output = expand(
+            quote!(),
+            quote! {
+                trait Flag {
+                    fn set(&self, value: bool) -> bool;
+                }
+            },
+        );
+
+        assert!(
+            output.contains("enum FlagReply { # [doc = \"Contains the reply to `set`.\"] Set (bool) }"),
+            "{output}"
+        );
+        assert!(
+            output.contains("fn into_set (self) -> bool { match self { Self :: Set (value) => value , } }"),
+            "{output}"
+        );
+    }
+
+    #[test]
+    fn a_reply_of_open_carriers_states_a_unit_variant_for_a_method_returning_none() {
+        let output = expand(
+            quote!(),
+            quote! {
+                trait Store {
+                    type Account;
+                    async fn identity(&self) -> Self::Account;
+                    async fn clear(&self, account: Self::Account);
+                }
+            },
+        );
+
+        assert!(
+            output.contains(
+                "enum StoreReply < Account > { # [doc = \"Contains the reply to `identity`.\"] Identity (Account) , # \
+                 [doc = \"States that `clear` was interpreted, which returns no value.\"] Clear }"
+            ),
+            "{output}"
+        );
+        assert!(
+            output.contains(
+                "Self :: Clear { account } => { interpreter . clear (account) . await ; StoreReply :: Clear } ,"
+            ),
+            "{output}"
+        );
     }
 
     #[test]
