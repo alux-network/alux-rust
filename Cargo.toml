@@ -79,6 +79,8 @@ aluxweb-origin-memory = { version = "0.1.0", path = "crates/aluxweb-origin-memor
 aluxweb-proxy = { version = "0.1.0", path = "aluxweb-proxy" }
 aluxweb-push = { version = "0.1.0", path = "aluxweb-push" }
 aluxweb-push-webpush = { version = "0.1.0", path = "crates/aluxweb-push-webpush" }
+aluxweb-ratelimit = { version = "0.1.0", path = "aluxweb-ratelimit" }
+aluxweb-ratelimit-memory = { version = "0.1.0", path = "crates/aluxweb-ratelimit-memory" }
 aluxweb-webpush = { version = "0.1.0", path = "aluxweb-webpush" }
 aluxweb-webroot = { version = "0.1.0", path = "aluxweb-webroot" }
 aluxweb-ws = { version = "0.1.0", path = "aluxweb-ws" }
