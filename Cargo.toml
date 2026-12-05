@@ -70,6 +70,7 @@ aluxdb-schema-ruby = { version = "0.1.0", path = "crates/aluxdb-schema-ruby" }
 aluxdb-schema-sqlite = { version = "0.1.0", path = "crates/aluxdb-schema-sqlite" }
 aluxweb-acme = { version = "0.1.0", path = "aluxweb-acme" }
 aluxweb-acme-ca = { version = "0.1.0", path = "crates/aluxweb-acme-ca" }
+aluxweb-acme-http = { version = "0.1.0", path = "crates/aluxweb-acme-http" }
 aluxweb-acme-sim = { version = "0.1.0", path = "crates/aluxweb-acme-sim" }
 aluxweb-auth = { version = "0.1.0", path = "aluxweb-auth" }
 aluxweb-encoding = { version = "0.1.0", path = "aluxweb-encoding" }
@@ -117,6 +118,7 @@ proptest = "1"
 quote = "1"
 rand = "0.10"
 rcgen = "0.14"
+ring = "0.17"
 rocket = "0.5"
 rusqlite = { version = "0.43", features = ["bundled"] }
 rustls-pki-types = "1"
