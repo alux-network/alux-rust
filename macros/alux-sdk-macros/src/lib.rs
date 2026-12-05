@@ -11,14 +11,21 @@ use syn::{ItemTrait, parse_macro_input};
 /// In addition to re-emitting the annotated trait, the macro generates:
 ///
 /// - `<Trait>Op`, with one inspectable variant per method and typed constructors;
-/// - `<Trait>Reply`, with one variant per returning method and typed `into_<method>` accessors;
-/// - `<Trait>Interpreter`, the mutable interpreter contract;
+/// - `<Trait>Reply`, with one variant per method, in the trait's order, and a typed `into_<method>`
+///   accessor for each method that returns a value;
+/// - `<Trait>Interpreter`, the mutable interpreter contract, each method with the doc its method
+///   was declared with;
 /// - `<Trait>Op::interpret`, which folds one operation into an interpreter and returns its reply.
 ///
 /// The generated operation enum has one `call` signature shared by every variant. That signature is
 /// synchronous only when every algebra method is synchronous. If any method is asynchronous, the
 /// shared `call` function is asynchronous for all variants, although synchronous handler branches
 /// still execute directly without awaiting.
+///
+/// Every operation has its own reply variant: `Method(value)` for a method that returns a value, and
+/// the unit variant `Method` for a method that returns none. A reply therefore names the operation
+/// it answers, the enum states no variant the trait does not, and a `match` over it is exhaustive
+/// without a wildcard. A method that returns none has no value to take out, so it has no accessor.
 ///
 /// Operations contain only method arguments. They do not contain an interpreter, return value, reply
 /// channel, Tokio type, or any other transport decision.
@@ -64,7 +71,8 @@ use syn::{ItemTrait, parse_macro_input};
 /// let reply = operation.interpret(&mut total).await;
 /// assert_eq!(reply.into_add(), 2);
 ///
-/// CounterOp::reset().interpret(&mut total).await;
+/// let reply = CounterOp::reset().interpret(&mut total).await;
+/// assert_eq!(reply, CounterReply::Reset);
 /// assert_eq!(total.0, 0);
 /// # }
 /// ```
