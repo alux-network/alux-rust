@@ -69,6 +69,7 @@ aluxdb-schema = { version = "0.1.0", path = "aluxdb-schema" }
 aluxdb-schema-ruby = { version = "0.1.0", path = "crates/aluxdb-schema-ruby" }
 aluxdb-schema-sqlite = { version = "0.1.0", path = "crates/aluxdb-schema-sqlite" }
 aluxweb-acme = { version = "0.1.0", path = "aluxweb-acme" }
+aluxweb-acme-ca = { version = "0.1.0", path = "crates/aluxweb-acme-ca" }
 aluxweb-acme-sim = { version = "0.1.0", path = "crates/aluxweb-acme-sim" }
 aluxweb-auth = { version = "0.1.0", path = "aluxweb-auth" }
 aluxweb-encoding = { version = "0.1.0", path = "aluxweb-encoding" }
@@ -115,8 +116,10 @@ proc-macro2 = "1"
 proptest = "1"
 quote = "1"
 rand = "0.10"
+rcgen = "0.14"
 rocket = "0.5"
 rusqlite = { version = "0.43", features = ["bundled"] }
+rustls-pki-types = "1"
 salvo = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -126,6 +129,7 @@ sha2 = "0.11"
 syn = { version = "3", features = ["full", "visit", "visit-mut"] }
 tempfile = "3"
 thiserror = "2"
+time = "0.3"
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
 tokio-stream = "0.1"
 tokio-util = { version = "0.7", features = ["io"] }
@@ -134,6 +138,7 @@ trait-set = "0.5"
 ureq = { version = "3", features = ["json"] }
 url = "2"
 warp = { version = "0.4", default-features = false, features = ["server"] }
+x509-parser = "0.18"
 
 [workspace.lints.rust]
 missing_docs = "warn"
