@@ -13,7 +13,8 @@ use syn::{ItemTrait, parse_macro_input};
 /// - `<Trait>Op`, with one inspectable variant per method and typed constructors;
 /// - `<Trait>Reply`, with one variant per method, in the trait's order, and a typed `into_<method>`
 ///   accessor for each method that returns a value;
-/// - `<Trait>Interpreter`, the mutable interpreter contract;
+/// - `<Trait>Interpreter`, the mutable interpreter contract, each method with the doc its method
+///   was declared with;
 /// - `<Trait>Op::interpret`, which folds one operation into an interpreter and returns its reply.
 ///
 /// The generated operation enum has one `call` signature shared by every variant. That signature is

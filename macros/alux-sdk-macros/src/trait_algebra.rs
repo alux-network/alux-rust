@@ -51,6 +51,8 @@ use syn::{FnArg, Ident, ItemTrait, Meta, Pat, ReturnType, Token, TraitItem, Trai
 /// Describes one operation while retaining the trait's original argument and return types.
 struct Method {
     ident: Ident,
+    /// The method's doc comments, as the trait states them.
+    docs: Vec<syn::Attribute>,
     variant: Ident,
     arguments: Vec<Ident>,
     argument_types: Vec<Type>,
@@ -205,6 +207,7 @@ fn parse_method(method: &syn::TraitItemFn) -> Method {
 
     Method {
         variant: pascal(&ident),
+        docs: method.attrs.iter().filter(|attribute| attribute.path().is_ident("doc")).cloned().collect(),
         ident,
         arguments,
         argument_types,
@@ -286,7 +289,13 @@ fn render_interpreter(definition: &ItemTrait, algebra: &Algebra, names: &Names) 
     });
     let methods = algebra.methods.iter().map(|method| {
         let ident = &method.ident;
-        let doc = format!("Interprets the `{ident}` operation.");
+        let docs = if method.docs.is_empty() {
+            let doc = format!("Interprets the `{ident}` operation.");
+            quote!(#[doc = #doc])
+        } else {
+            let docs = &method.docs;
+            quote!(#(#docs)*)
+        };
         let arguments = &method.arguments;
         let argument_types =
             method.argument_types.iter().map(|item| rewrite(item, algebra, Naming::Projected)).collect::<Vec<_>>();
@@ -296,7 +305,7 @@ fn render_interpreter(definition: &ItemTrait, algebra: &Algebra, names: &Names) 
         });
         let asyncness = method.is_async.then(|| quote!(async));
         quote! {
-            #[doc = #doc]
+            #docs
             #asyncness fn #ident(&mut self, #(#arguments: #argument_types),*) #output;
         }
     });
@@ -1215,6 +1224,31 @@ mod tests {
         assert!(output.contains("enum DirectoryOp < Name > {"), "{output}");
         assert!(output.contains("async fn look_up (& mut self , name : Self :: Name) -> usize ;"), "{output}");
         assert!(output.contains("async fn look_up (& self , name : __OpenName) -> usize"), "{output}");
+    }
+
+    #[test]
+    fn an_interpreter_method_states_the_doc_its_method_was_declared_with() {
+        let output = expand(
+            quote!(),
+            quote! {
+                trait Counter {
+                    /// Adds `amount` and answers the total.
+                    fn add(&mut self, amount: u64) -> u64;
+                    fn reset(&mut self);
+                }
+            },
+        );
+
+        assert!(
+            output.contains(
+                "# [doc = r\" Adds `amount` and answers the total.\"] fn add (& mut self , amount : u64) -> u64 ;"
+            ),
+            "{output}"
+        );
+        assert!(
+            output.contains("# [doc = \"Interprets the `reset` operation.\"] fn reset (& mut self ,) ;"),
+            "{output}"
+        );
     }
 
     #[test]
