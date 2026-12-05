@@ -8,6 +8,7 @@
 | [`PushAlg`] | Notifying a recipient on every subscription, taking a notification back once it is no longer news, or testing one; a consequence the interpreter carries out after the turn that requests it |
 | [`PushServiceAlg`] | Whether a host offers push notifications, and the public key browsers subscribe with when it does |
 | [`PushPreferenceAlg`] | Whether a recipient wants push notifications, apart from any one device |
+| [`PushKindsAlg`] | Which kinds of notification each recipient hears; a kind is heard until turned off |
 | [`SubscriptionReleaseAlg`] | Releasing a subscription from whichever recipient holds it, since a device serves one recipient at a time |
 | [`HasPushAlg`] | The push interpreter of an environment, when it delivers notifications at all |
 | [`PushActorAlg`] | The recipient an authenticated actor subscribes and is notified as |

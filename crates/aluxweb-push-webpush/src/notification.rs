@@ -22,6 +22,9 @@ pub struct NotificationPayload {
     pub actions: Vec<NotificationAction>,
     /// Tells the service worker to take the edition back instead of showing it.
     pub withdrawn: bool,
+    /// Shows the notification without sound or vibration.
+    #[serde(default)]
+    pub silent: bool,
 }
 
 /// Offers one button on a shown notification.
