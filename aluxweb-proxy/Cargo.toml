@@ -25,6 +25,7 @@ workspace = true
 alux-ext.workspace = true
 alux-laws = { workspace = true, optional = true }
 aluxweb-auth.workspace = true
+aluxweb-encoding.workspace = true
 anyhow = { workspace = true, optional = true }
 futures = { workspace = true, optional = true }
 

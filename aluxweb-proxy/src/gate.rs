@@ -96,8 +96,9 @@ pub trait AnswerAlg {
 ///
 /// The service learns who the request acts as from the gate, and only from it: what the request
 /// said about who it was, and the credentials the gate read, do not reach the service. How the
-/// actor travels is the interpreter's: over HTTP, as headers the service trusts; in process,
-/// handed over directly.
+/// actor travels is the interpreter's: over HTTP, stated by
+/// [`IdentityExt::identity_state`](crate::IdentityExt) in place of whatever the request stated; in
+/// process, handed over directly.
 pub trait ForwardAlg {
     /// A request as it arrived.
     type Request;

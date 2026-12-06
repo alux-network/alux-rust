@@ -54,6 +54,20 @@ where
 }
 ```
 
+## Who a request acts as
+
+Over HTTP the service learns who a forwarded request acts as from two headers only the gate states: [`USER_ID_HEADER`] (`x-user-id`), the person's stable identity, and [`USER_NAME_HEADER`] (`x-user-name`), their display name as percent-encoded UTF-8. Whatever a caller states there is replaced, and a request that skips the gate states nothing.
+
+| Algebra | Meaning |
+| --- | --- |
+| [`HeadersAlg`] | Reading, setting, and removing a request's headers |
+| [`PassThroughAlg`] | Whether a request's site is chosen to pass through, is the gate's own, arrived over plain HTTP, or comes from a banned address |
+
+| Extension | Meaning |
+| --- | --- |
+| [`IdentityExt`] | Stating who a request acts as in place of what it stated, forgetting it, and reading it as the service does |
+| [`PassThroughExt`] | Whether a request skips the gate: chosen, not the gate's own host, not over plain HTTP, not banned; one that skips forgets any identity it states |
+
 ## Pages from other origins
 
 Whether another site's page sent a request ([`ArrivalAlg::arrival_cross_site`]) is derived by [`CrossSiteExt::sent_cross_site`] from what the request says and from the origins its site allows:
@@ -108,8 +122,10 @@ Who may join a call is not the gate's: the application grants the ICE username a
 
 ## Laws
 
-The laws are three programs, checked by [`alux-laws-check`](https://docs.rs/alux-laws-check). Each law takes a request, peer, or datagram of the kind it is about, such as [`Unserved`] or [`Opening`], so a run finds it by type: The laws compile under the `laws` feature, which an interpreter enables in its `[dev-dependencies]`.
+The laws are five programs, checked by [`alux-laws-check`](https://docs.rs/alux-laws-check). Each law takes a request, peer, or datagram of the kind it is about, such as [`Unserved`] or [`Opening`], so a run finds it by type: The laws compile under the `laws` feature, which an interpreter enables in its `[dev-dependencies]`.
 
 - [`gate_laws()`] ([`GateLaws`]): a request is answered as its passage says; a site served nowhere is answered first, then another site's page, then the gate's own surface, its signed-in surface only to someone signed in, and everything else only as someone authorized.
 - [`relay_laws()`] ([`RelayLaws`]): a datagram naming a route opens its peer's flow and later ones follow it; nothing else opens one; an ended flow is read afresh; a peer admitted no flow opens none.
+- [`identity_laws()`] ([`IdentityLaws`]): the service reads exactly who the gate stated, whatever the request stated before, and a forgotten identity leaves nothing stated.
+- [`pass_through_laws()`] ([`PassThroughLaws`]): a request passing through states no identity, and one left for the gate is untouched.
 - [`cross_site_laws()`] ([`CrossSiteLaws`]): reading is never cross-site, an acting form always is, acting from another origin is unless it is the site's own or allowed, and a request is answered at its site's configured origin.
