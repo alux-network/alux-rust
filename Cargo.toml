@@ -81,7 +81,7 @@ aluxweb-httpcall-rust = { version = "0.1.0", path = "crates/aluxweb-httpcall-rus
 aluxweb-httpcall-serde = { version = "0.1.0", path = "crates/aluxweb-httpcall-serde" }
 aluxweb-origin = { version = "0.1.0", path = "aluxweb-origin" }
 aluxweb-origin-memory = { version = "0.1.0", path = "crates/aluxweb-origin-memory" }
-aluxweb-proxy = { version = "0.1.0", path = "aluxweb-proxy" }
+aluxweb-proxy = { version = "0.2.0", path = "aluxweb-proxy" }
 aluxweb-push = { version = "0.1.1", path = "aluxweb-push" }
 aluxweb-push-webpush = { version = "0.2.0", path = "crates/aluxweb-push-webpush" }
 aluxweb-ratelimit = { version = "0.1.0", path = "aluxweb-ratelimit" }

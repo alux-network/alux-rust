@@ -1,6 +1,6 @@
 [package]
 name = "aluxweb-proxy"
-version = "0.1.0"
+version = "0.2.0"
 description = "A gate in front of a service: answers, forwards, or rejects each request, checked by aluxweb-auth"
 documentation = "https://docs.rs/aluxweb-proxy"
 authors.workspace = true
