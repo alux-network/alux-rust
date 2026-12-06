@@ -1,6 +1,6 @@
 [package]
 name = "aluxweb-push-webpush"
-version = "0.1.0"
+version = "0.2.0"
 description = "Push notifications sent over the Web Push protocol, with VAPID and aes128gcm encryption"
 documentation = "https://docs.rs/aluxweb-push-webpush"
 authors.workspace = true

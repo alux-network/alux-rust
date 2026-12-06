@@ -60,10 +60,10 @@ alux-tokio = { version = "0.7.0", path = "crates/alux-tokio" }
 alux-traversable = { version = "0.3.1", path = "alux-traversable" }
 aluxdb-migration = { version = "0.1.0", path = "aluxdb-migration" }
 aluxdb-migration-memory = { version = "0.1.0", path = "crates/aluxdb-migration-memory" }
-aluxdb-migration-sqlite = { version = "0.1.0", path = "crates/aluxdb-migration-sqlite" }
+aluxdb-migration-sqlite = { version = "0.2.0", path = "crates/aluxdb-migration-sqlite" }
 aluxdb-query = { version = "0.1.0", path = "aluxdb-query" }
 aluxdb-query-memory = { version = "0.1.0", path = "crates/aluxdb-query-memory" }
-aluxdb-query-sqlite = { version = "0.1.0", path = "crates/aluxdb-query-sqlite" }
+aluxdb-query-sqlite = { version = "0.2.0", path = "crates/aluxdb-query-sqlite" }
 aluxdb-query-value = { version = "0.1.0", path = "crates/aluxdb-query-value" }
 aluxdb-schema = { version = "0.1.0", path = "aluxdb-schema" }
 aluxdb-schema-ruby = { version = "0.1.0", path = "crates/aluxdb-schema-ruby" }
@@ -82,8 +82,8 @@ aluxweb-httpcall-serde = { version = "0.1.0", path = "crates/aluxweb-httpcall-se
 aluxweb-origin = { version = "0.1.0", path = "aluxweb-origin" }
 aluxweb-origin-memory = { version = "0.1.0", path = "crates/aluxweb-origin-memory" }
 aluxweb-proxy = { version = "0.1.0", path = "aluxweb-proxy" }
-aluxweb-push = { version = "0.1.0", path = "aluxweb-push" }
-aluxweb-push-webpush = { version = "0.1.0", path = "crates/aluxweb-push-webpush" }
+aluxweb-push = { version = "0.1.1", path = "aluxweb-push" }
+aluxweb-push-webpush = { version = "0.2.0", path = "crates/aluxweb-push-webpush" }
 aluxweb-ratelimit = { version = "0.1.0", path = "aluxweb-ratelimit" }
 aluxweb-ratelimit-memory = { version = "0.1.0", path = "crates/aluxweb-ratelimit-memory" }
 aluxweb-webpush = { version = "0.1.0", path = "aluxweb-webpush" }

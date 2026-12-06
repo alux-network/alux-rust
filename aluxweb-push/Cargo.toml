@@ -1,6 +1,6 @@
 [package]
 name = "aluxweb-push"
-version = "0.1.0"
+version = "0.1.1"
 description = "The meaning of push notifications: the subscriptions a recipient is notified on, and notifying them"
 documentation = "https://docs.rs/aluxweb-push"
 authors.workspace = true

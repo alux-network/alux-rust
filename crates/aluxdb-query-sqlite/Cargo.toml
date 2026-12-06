@@ -1,6 +1,6 @@
 [package]
 name = "aluxdb-query-sqlite"
-version = "0.1.0"
+version = "0.2.0"
 description = "Interprets queries as SQLite statements, and shapes as SQLite tables"
 documentation = "https://docs.rs/aluxdb-query-sqlite"
 authors.workspace = true

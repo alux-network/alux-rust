@@ -1,6 +1,6 @@
 [package]
 name = "aluxdb-migration-sqlite"
-version = "0.1.0"
+version = "0.2.0"
 description = "Interprets migration plans in SQLite with a completion ledger and baseline adoption"
 documentation = "https://docs.rs/aluxdb-migration-sqlite"
 authors.workspace = true
