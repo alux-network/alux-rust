@@ -37,9 +37,26 @@ async fn operations_are_pure_data_with_typed_construction_and_elimination() {
     let reply = operation.interpret(&mut calculation).await;
     assert_eq!(reply.into_add(), 5);
 
-    CalculatorOp::note("meaning".to_owned()).interpret(&mut calculation).await;
+    let reply = CalculatorOp::note("meaning".to_owned()).interpret(&mut calculation).await;
+    assert_eq!(reply, CalculatorReply::Note);
     assert_eq!(calculation.sum, 5);
     assert_eq!(calculation.notes, ["meaning"]);
+}
+
+/// Names the operation a reply answers, which no variant is left out of and none is added to.
+const fn answered(reply: &CalculatorReply) -> &'static str {
+    match reply {
+        CalculatorReply::Add(_) => "add",
+        CalculatorReply::Note => "note",
+    }
+}
+
+#[tokio::test]
+async fn a_reply_names_the_operation_it_answers() {
+    let mut calculation = Calculation::default();
+
+    assert_eq!(answered(&CalculatorOp::add(2, 3).interpret(&mut calculation).await), "add");
+    assert_eq!(answered(&CalculatorOp::note("meaning".to_owned()).interpret(&mut calculation).await), "note");
 }
 
 #[trait_algebra(derive(Debug, Clone, PartialEq))]
@@ -85,7 +102,8 @@ async fn associated_carriers_are_lifted_into_operation_and_reply_syntax() {
     let identity = StoreOp::<u32, String>::identity().interpret(&mut memory).await;
     assert_eq!(identity.into_identity(), 7);
 
-    StoreOp::<u32, String>::clear(1).interpret(&mut memory).await;
+    let cleared = StoreOp::<u32, String>::clear(1).interpret(&mut memory).await;
+    assert_eq!(cleared, StoreReply::Clear);
     assert!(memory.items.is_empty());
 }
 
@@ -112,4 +130,43 @@ fn a_synchronous_algebra_has_a_synchronous_fold() {
 
     assert!(reply.into_set());
     assert!(state.0);
+}
+
+#[test]
+fn an_algebra_whose_methods_all_return_has_no_other_reply() {
+    let mut state = FlagState::default();
+
+    // Irrefutable: `Set` is the only variant the reply has.
+    let FlagReply::Set(value) = FlagOp::set(true).interpret(&mut state);
+
+    assert!(value);
+}
+
+#[trait_algebra(derive(Debug, PartialEq))]
+trait Observation {
+    fn observed(&self, value: u64);
+    fn settled(&self);
+}
+
+#[derive(Default)]
+struct Seen(Vec<u64>);
+
+impl ObservationInterpreter for Seen {
+    fn observed(&mut self, value: u64) {
+        self.0.push(value);
+    }
+
+    fn settled(&mut self) {
+        self.0.clear();
+    }
+}
+
+#[test]
+fn methods_returning_none_are_told_apart_by_their_replies() {
+    let mut seen = Seen::default();
+
+    assert_eq!(ObservationOp::observed(42).interpret(&mut seen), ObservationReply::Observed);
+    assert_eq!(seen.0, [42]);
+    assert_eq!(ObservationOp::settled().interpret(&mut seen), ObservationReply::Settled);
+    assert!(seen.0.is_empty());
 }

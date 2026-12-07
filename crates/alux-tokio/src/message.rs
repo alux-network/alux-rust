@@ -10,7 +10,7 @@ pub struct AlgebraMessage<Operation, Reply> {
 /// Carries the name one operation is answered on.
 ///
 /// Every operation is answered, because interpreting one always states something — the value the
-/// method states, or the unit reply of a method that states none. Whether anybody was ever there
+/// method states, or the method's own unit reply where it states none. Whether anybody was ever there
 /// to hear it is the sender's business and not the message's: an operation stated to a feed
 /// carries no name to answer on, and answering it costs nothing.
 #[derive(Debug)]

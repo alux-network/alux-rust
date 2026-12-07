@@ -10,7 +10,7 @@ use futures::StreamExt;
 use std::num::NonZeroUsize;
 use std::sync::{Arc, Mutex};
 
-#[trait_algebra(derive(Debug), transport = BoundedAlgebraSender)]
+#[trait_algebra(derive(Debug, PartialEq), transport = BoundedAlgebraSender)]
 trait Counter {
     /// States a value, so a caller asks and waits for it.
     async fn increment(&self, by: u32) -> u32;
@@ -63,5 +63,21 @@ async fn a_carrier_states_the_trait_it_carries() {
 
     sender.stop();
     interpreting.await.unwrap();
+    assert_eq!(&*notes.lock().unwrap(), &["counting".to_owned()]);
+}
+
+#[tokio::test]
+async fn a_method_stating_no_value_is_sent_and_answered_by_its_own_reply() {
+    let notes = Arc::new(Mutex::new(Vec::new()));
+    let (sender, mut operations) = bounded_algebra_channel::<CounterOp, CounterReply>(NonZeroUsize::new(8).unwrap());
+
+    // Returns with nobody reading yet, so the caller did not stay for an answer.
+    sender.note("counting".to_owned()).await;
+
+    let (operation, responder) = operations.next().await.unwrap().into_parts();
+    assert!(!responder.is_awaited());
+    let reply = operation.interpret(&mut Tally { sum: 0, notes: Arc::clone(&notes) }).await;
+    assert_eq!(reply, CounterReply::Note);
+    responder.respond(reply);
     assert_eq!(&*notes.lock().unwrap(), &["counting".to_owned()]);
 }

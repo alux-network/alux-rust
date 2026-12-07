@@ -14,8 +14,8 @@ use std::sync::Arc;
 
 /// Calls an interpreter with one algebra operation, and receives what it states back.
 ///
-/// Interpreting an operation always states something — the value the method states, or the unit
-/// reply of a method that states none — so a caller holding a reply knows the operation ran.
+/// Interpreting an operation always states something — the value the method states, or the method's
+/// own unit reply where it states none — so a caller holding a reply knows which operation ran.
 /// Implementations preserve order among operations called through one clone of a caller.
 pub trait AlgebraCall<Operation, Reply> {
     /// Calls one operation and waits for the reply it is answered with.
