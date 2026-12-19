@@ -241,7 +241,10 @@ pub fn cli(attr: TokenStream, item: TokenStream) -> TokenStream {
 /// resolves the name in the authoring scope, so a declaration imports it as `use alux_laws::laws`.
 ///
 /// Each method is a law over the block's subject: it takes `&self` or `&mut self` and at most one
-/// borrowed input, and returns `()` or a `Result`. It becomes an operation `Op_<law>` implementing
+/// borrowed input, and returns `()` or a `Result`. The input is `&Input`, an iterator over borrowed
+/// items (`impl Iterator<Item = &T>`, or `IntoIterator`, `ExactSizeIterator` or
+/// `DoubleEndedIterator` in its place), which the run keeps as a `Vec<T>`, or a tuple of these. A law may name lifetimes, but no type or const parameters of its
+/// own. It becomes an operation `Op_<law>` implementing
 /// `OperationAlg` and `alux_laws::LawOp`. The block also states a function named after the suite in
 /// snake case, returning the law program of those operations in block order. Which inputs a law is
 /// checked on, pinned or sampled, is the run's.

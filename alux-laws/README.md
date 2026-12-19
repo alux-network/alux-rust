@@ -62,6 +62,46 @@ assert_eq!(definitions[1].doc, "Bumping a counter `steps` times adds `steps`.");
 assert_eq!(definitions[1].input, "u32");
 ```
 
+A run keeps each input once and lends it to every law that takes its type, on every subject, so a law borrows its input: `&Input`. A law over a sequence may take `impl Iterator<Item = &T>` or `impl IntoIterator<Item = &T>` instead, alone or as a part of a tuple whose other parts are such iterators or `&Input`. The run keeps a `Vec<T>` in its place, finds it by that type, and lends the law an iterator over it, so the law asks nothing of `T`, not even `Clone`. The iterator may be stated as `ExactSizeIterator` or `DoubleEndedIterator` as well, and one that adds `+ Clone` can be walked again. Items are never passed by value, since one kept list serves every law, and a law takes no type parameter of its own, since a run finds an input by its type.
+
+```rust
+use alux_ext::ext;
+use alux_laws::{LawDefinitionsExt, laws};
+
+pub trait Tally {
+    fn add(&mut self, n: u32);
+    fn total(&self) -> u32;
+}
+
+#[ext(name = TallyLaws, defunc(via = laws))]
+pub impl<This> This
+where
+    This: Tally,
+{
+    /// Adding `a` then `b` adds what both hold.
+    fn runs_add_up(&mut self, (a, b): (impl Iterator<Item = &u32> + Clone, impl Iterator<Item = &u32> + Clone)) {
+        let before = self.total();
+        let both: u32 = a.clone().chain(b.clone()).sum();
+        a.chain(b).for_each(|n| self.add(*n));
+        assert_eq!(self.total(), before + both);
+    }
+}
+
+struct Sum(u32);
+
+impl Tally for Sum {
+    fn add(&mut self, n: u32) {
+        self.0 += n;
+    }
+
+    fn total(&self) -> u32 {
+        self.0
+    }
+}
+
+assert_eq!(tally_laws::<Sum>().definitions()[0].input, "(alloc::vec::Vec<u32>, alloc::vec::Vec<u32>)");
+```
+
 A law that holds only for some inputs states its precondition in its body with [`given!`], and returns [`Given`] or `Result<Given, E>`. When the precondition is false the law returns [`Given::Vacuous`], so it says nothing about that input. The precondition is part of the law, so every reader that runs it runs the precondition too. A checker counts vacuous checks in [`Verdict::vacuous`] and fails a law that applied to no input. A checker that draws inputs draws again in place of a vacuous one, so the precondition is written once, in the law, and never repeated as a filter on what is drawn.
 
 ```rust
