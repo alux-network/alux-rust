@@ -3,7 +3,7 @@
 //! `counter.rs` shows the design end to end; this file pins down what the checker does at each
 //! edge: what a report says, which subject each law gets, how inputs reach laws, and which
 //! authored shapes (generic keys, case structs, unsized parameters, associated-type inputs,
-//! `Result` laws, laws named alike) lower and run.
+//! iterator inputs, `Result` laws, laws named alike) lower and run.
 
 use alux_ext::ext;
 use alux_laws::{Given, LawDefinitionsExt, LawNamesExt, LawsCompositionExt, given, laws};
@@ -321,6 +321,73 @@ fn a_suite_with_no_laws_fails() {
 fn a_law_no_input_reaches_fails() {
     let report = report_of(|| Good::default.obeys(counter_step_laws())).expect("an unreached law fails");
     assert!(report.contains("no input reached CounterStepLaws::bump_n_adds_n"), "{report}");
+}
+
+/// A step no one clones, so a law over steps can show it asks nothing of them.
+#[derive(Debug)]
+struct Bump(u8);
+
+/// Laws over runs of steps, each lent as an iterator over the one list the run keeps.
+#[ext(name = BumpRunLaws, defunc(via = laws))]
+impl<This> This
+where
+    This: Counter,
+{
+    fn a_run_adds_its_steps(&mut self, run: impl Iterator<Item = &Bump>) -> Result<(), String> {
+        let before = self.get();
+        let mut added = 0;
+        for Bump(n) in run {
+            (0..*n).for_each(|_| self.bump());
+            added += u32::from(*n);
+        }
+        (self.get() == before + added).then_some(()).ok_or_else(|| format!("{before} + {added} read {}", self.get()))
+    }
+
+    fn two_runs_add_both(
+        &mut self,
+        (a, b): (impl Iterator<Item = &Bump> + Clone, impl IntoIterator<Item = &Bump>),
+    ) -> Result<(), String> {
+        let before = self.get();
+        let mut added: u32 = a.clone().map(|Bump(n)| u32::from(*n)).sum();
+        a.for_each(|Bump(n)| (0..*n).for_each(|_| self.bump()));
+        for Bump(n) in b {
+            (0..*n).for_each(|_| self.bump());
+            added += u32::from(*n);
+        }
+        (self.get() == before + added).then_some(()).ok_or_else(|| format!("{before} + {added} read {}", self.get()))
+    }
+
+    fn a_repeated_run_adds_its_steps_each_time<'n>(
+        &mut self,
+        (times, run): (&'n u8, impl ExactSizeIterator<Item = &Bump> + Clone),
+    ) -> Result<(), String> {
+        let before = self.get();
+        let once: u32 = run.clone().map(|Bump(n)| u32::from(*n)).sum();
+        for _ in 0..*times {
+            run.clone().for_each(|Bump(n)| (0..*n).for_each(|_| self.bump()));
+        }
+        let added = once * u32::from(*times);
+        (self.get() == before + added)
+            .then_some(())
+            .ok_or_else(|| format!("{times} runs of {} steps: {before} + {added} read {}", run.len(), self.get()))
+    }
+}
+
+/// An iterator input is fed as the list it walks, found by that type, and a break shows the list.
+#[test]
+fn an_iterator_input_is_fed_as_its_list() {
+    let runs = || vec![vec![Bump(1), Bump(2)], vec![]];
+    let pairs = || vec![(vec![Bump(1)], vec![Bump(3)])];
+    let repeats = || vec![(2u8, vec![Bump(1), Bump(2)])];
+    Good::default.check().inputs(runs).inputs(pairs).inputs(repeats).obeys(bump_run_laws());
+    let report = report_of(|| bumps_twice.check().inputs(runs).inputs(pairs).inputs(repeats).obeys(bump_run_laws()))
+        .expect("a mutant fails the check");
+    assert!(report.contains("broke BumpRunLaws::a_run_adds_its_steps: input [Bump(1), Bump(2)]: "), "{report}");
+    assert_eq!(
+        bump_run_laws::<Good>().definitions()[1].input,
+        "(alloc::vec::Vec<check::Bump>, alloc::vec::Vec<check::Bump>)"
+    );
+    assert_eq!(bump_run_laws::<Good>().definitions()[2].input, "(u8, alloc::vec::Vec<check::Bump>)");
 }
 
 /// A collection over keys `K`.

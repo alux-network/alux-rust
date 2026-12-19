@@ -105,6 +105,36 @@ fn refuses_what_is_no_law() {
             ),
             "a law takes no generic parameters",
         ),
+        (
+            quote!(
+                fn a(&self, x: impl Iterator<Item = u32>) {}
+            ),
+            "an iterator input lends its items",
+        ),
+        (
+            quote!(
+                fn a(&self, x: (&u32, u32)) {}
+            ),
+            "a law's input is borrowed",
+        ),
+        (
+            quote!(
+                fn a(&self, x: (&u32, impl IntoIterator<Item = &mut u32>)) {}
+            ),
+            "an iterator input lends its items",
+        ),
+        (
+            quote!(
+                fn a(&self, x: &impl Iterator<Item = &u32>) {}
+            ),
+            "an iterator input is passed by value",
+        ),
+        (
+            quote!(
+                fn a<const N: usize>(&self) {}
+            ),
+            "a law takes no generic parameters",
+        ),
     ];
     for (method, why) in cases {
         let output = expand(quote!(name = ALaws), block(method));
@@ -227,4 +257,114 @@ fn names_self_in_an_input_by_the_subject() {
         ),
     );
     assert!(output.contains("type Input = This :: Key"), "{output}");
+}
+
+/// An iterator input is kept as a `Vec` of its items, found by that type, and lent to the law as an
+/// iterator over it, so the law asks nothing of the items.
+#[test]
+fn keeps_an_iterator_input_as_a_vec_and_lends_its_items() {
+    let output = expand(
+        quote!(name = StepLaws),
+        quote!(
+            pub impl<This> This
+            where
+                This: Steps,
+            {
+                fn a(&mut self, steps: impl Iterator<Item = &Self::Step>) {}
+            }
+        ),
+    );
+    assert!(output.contains("type Input = :: std :: vec :: Vec < This :: Step >"), "{output}");
+    assert!(
+        output.contains("Compiler : :: alux_laws :: LawAlg < This , :: std :: vec :: Vec < This :: Step > >"),
+        "{output}"
+    );
+    assert!(output.contains(":: a (subject , (* input) . iter ())"), "{output}");
+}
+
+/// A tuple input is kept as the tuple of what each part keeps, and each part is lent as it says.
+#[test]
+fn lends_each_part_of_a_tuple_input() {
+    let output = expand(
+        quote!(name = StepLaws),
+        quote!(
+            pub impl<This, Op> This
+            where
+                This: Steps<Op>,
+            {
+                fn a(&self, (a, b, at): (impl Iterator<Item = &Op> + Clone, impl IntoIterator<Item = &Op>, &u8)) {}
+                fn b(&self, (a, b): (impl ExactSizeIterator<Item = &Op>, impl DoubleEndedIterator<Item = &u8>)) {}
+            }
+        ),
+    );
+    assert!(
+        output.contains("type Input = (:: std :: vec :: Vec < Op > , :: std :: vec :: Vec < Op > , u8 ,)"),
+        "{output}"
+    );
+    assert!(output.contains("type Input = (:: std :: vec :: Vec < Op > , :: std :: vec :: Vec < u8 > ,)"), "{output}");
+    assert!(output.contains("((* input) . 0 . iter () , (* input) . 1 . iter () , & (* input) . 2 ,)"), "{output}");
+}
+
+/// Rust does not elide the lifetime of an item an `impl` argument lends, so the law gets a
+/// lifetime parameter for it; a law may also name it itself.
+#[test]
+fn names_the_lifetime_of_lent_items() {
+    let output = expand(
+        quote!(name = StepLaws),
+        quote!(
+            pub impl<This> This
+            where
+                This: Steps,
+            {
+                fn a(&self, steps: impl Iterator<Item = &u8>) {}
+                fn b<'s>(&self, steps: impl Iterator<Item = &'s u8>) {}
+            }
+        ),
+    );
+    assert!(
+        output.contains("fn a < 'lent > (& self , steps : impl Iterator < Item = & 'lent u8 >) where u8 : 'lent"),
+        "{output}"
+    );
+    assert!(output.contains("fn b < 's > (& self , steps : impl Iterator < Item = & 's u8 >)"), "{output}");
+}
+
+/// A law that declares `'lent` itself and leaves an item's lifetime elided gets another name for it.
+#[test]
+fn names_lent_items_apart_from_the_lifetimes_a_law_declares() {
+    let output = expand(
+        quote!(name = StepLaws),
+        quote!(
+            pub impl<This> This
+            where
+                This: Steps,
+            {
+                fn a<'lent>(&self, (at, steps): (&'lent u8, impl Iterator<Item = &u8>)) {}
+            }
+        ),
+    );
+    assert!(
+        output.contains("fn a < 'lent , 'lent1 > (& self , (at , steps) : (& 'lent u8 , impl Iterator < Item = & 'lent1 u8 >)) where u8 : 'lent1"),
+        "{output}"
+    );
+}
+
+/// A tuple of borrowed parts is kept as the tuple of their values, each part lent by reference;
+/// a plain `&T` is passed on as the run lends it.
+#[test]
+fn lends_each_borrowed_part_of_a_tuple() {
+    let output = expand(
+        quote!(name = PairLaws),
+        quote!(
+            pub impl<This> This
+            where
+                This: Pairs,
+            {
+                fn a(&self, (x, y): (&u8, &u16)) {}
+                fn b(&self, x: &u32) {}
+            }
+        ),
+    );
+    assert!(output.contains("type Input = (u8 , u16 ,)"), "{output}");
+    assert!(output.contains(":: a (& * subject , (& (* input) . 0 , & (* input) . 1 ,))"), "{output}");
+    assert!(output.contains(":: b (& * subject , input)"), "{output}");
 }

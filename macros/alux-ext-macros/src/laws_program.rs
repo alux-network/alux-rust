@@ -13,8 +13,9 @@ use syn::parse::Parser;
 use syn::punctuated::Punctuated;
 use syn::visit_mut::{self, VisitMut};
 use syn::{
-    FnArg, Generics, Ident, ImplItem, ImplItemFn, ItemImpl, Meta, Pat, Receiver, ReceiverKind, Token, Type,
-    TypeParamBound, Visibility, WherePredicate,
+    FnArg, GenericArgument, GenericParam, Generics, Ident, ImplItem, ImplItemFn, ItemImpl, Lifetime, LifetimeParam,
+    Meta, Pat, PathArguments, Receiver, ReceiverKind, Token, Type, TypeImplTrait, TypeParamBound, Visibility,
+    WherePredicate,
 };
 
 /// One law of the block, as the backend reads it.
@@ -22,8 +23,38 @@ struct Law {
     ident: Ident,
     doc: String,
     mutable: bool,
-    /// The `I` of the `&I` argument and the argument's name, when the law takes one.
-    input: Option<(Type, Ident)>,
+    /// The input the run keeps, the argument's name, and how the law is lent it, when the law
+    /// takes one.
+    input: Option<(Type, Ident, Lend)>,
+}
+
+/// How a law is lent the input the run keeps: a run keeps each input once and lends it to every
+/// law and every subject, so a law borrows what it reads.
+enum Lend {
+    /// `&T`, lent as it is kept.
+    Borrowed,
+    /// `impl Iterator<Item = &T>`, or another of [`ITERATORS`], kept as a `Vec<T>` and lent as an
+    /// iterator over it.
+    Items,
+    /// A tuple of the above, each part lent as it says.
+    Parts(Vec<Lend>),
+}
+
+impl Lend {
+    /// The argument a law is passed, from `kept`, a place of the kept type.
+    fn lent(&self, kept: &TokenStream) -> TokenStream {
+        match self {
+            Lend::Borrowed => quote!(&#kept),
+            Lend::Items => quote!(#kept.iter()),
+            Lend::Parts(parts) => {
+                let parts = parts.iter().enumerate().map(|(at, part)| {
+                    let at = syn::Index::from(at);
+                    part.lent(&quote!(#kept.#at))
+                });
+                quote!((#(#parts,)*))
+            }
+        }
+    }
 }
 
 /// Lowers a suite block into its operations, its suite function, and its extension.
@@ -66,12 +97,17 @@ pub(crate) fn laws_program_defunc_internal(attr: TokenStream, item: TokenStream)
     }) {
         return Err(error);
     }
+    for item in &mut item.items {
+        if let ImplItem::Fn(method) = item {
+            name_lent_items(method);
+        }
+    }
     let laws = laws
         .into_iter()
         .filter_map(Result::ok)
         .map(|mut law| {
             // An operation is declared outside the block, where `Self` means nothing.
-            if let Some((ty, _)) = &mut law.input {
+            if let Some((ty, _, _)) = &mut law.input {
                 AsSubject(&item.self_ty).visit_type_mut(ty);
             }
             law
@@ -101,8 +137,13 @@ fn read_law(method: &ImplItemFn) -> syn::Result<Law> {
     if let Some(asyncness) = &sig.asyncness {
         return refuse(asyncness, "a law is not async");
     }
-    if !sig.generics.params.is_empty() {
-        return refuse(&sig.generics, "a law takes no generic parameters of its own");
+    // A lifetime names only what a law is lent, so the operation needs none of its own.
+    if let Some(param) = sig.generics.params.iter().find(|param| !matches!(param, GenericParam::Lifetime(_))) {
+        return refuse(
+            param,
+            "a law takes no generic parameters of its own: a run feeds each input by its type, so a law \
+             over a sequence takes `impl Iterator<Item = &T>`",
+        );
     }
     let mut arguments = sig.inputs.iter();
     let mutable = match arguments.next() {
@@ -114,22 +155,133 @@ fn read_law(method: &ImplItemFn) -> syn::Result<Law> {
     };
     let input = match arguments.next() {
         None => None,
-        Some(FnArg::Typed(typed)) => match &*typed.ty {
-            Type::Reference(borrowed) if borrowed.mutability.is_none() => {
-                let named = match &*typed.pat {
-                    Pat::Ident(named) => named.ident.clone(),
-                    _ => format_ident!("input"),
-                };
-                Some(((*borrowed.elem).clone(), named))
-            }
-            other => return refuse(other, "a law's input is borrowed: take `&Input`"),
-        },
-        Some(other) => return refuse(other, "a law's input is borrowed: take `&Input`"),
+        Some(FnArg::Typed(typed)) => {
+            let (kept, lend) = match read_lent(&typed.ty) {
+                Ok(Some(read)) => read,
+                Ok(None) => return refuse(&typed.ty, BORROWED),
+                Err(why) => return refuse(&typed.ty, why),
+            };
+            let named = match &*typed.pat {
+                Pat::Ident(named) => named.ident.clone(),
+                _ => format_ident!("input"),
+            };
+            Some((kept, named, lend))
+        }
+        Some(other) => return refuse(other, BORROWED),
     };
     if let Some(extra) = arguments.next() {
         return refuse(extra, "a law takes at most one input, `&Input`");
     }
     Ok(Law { ident, doc: doc_text(&method.attrs), mutable, input })
+}
+
+/// Why a law's input is refused when it is not lent.
+const BORROWED: &str = "a law's input is borrowed: take `&Input`, `impl Iterator<Item = &T>`, or a tuple of them";
+
+/// Reads the type of a lent input: what the run keeps and how the law is lent it, `None` when the
+/// type is no lent input, or why an iterator is refused.
+fn read_lent(ty: &Type) -> Result<Option<(Type, Lend)>, &'static str> {
+    match ty {
+        Type::Paren(inner) => read_lent(&inner.elem),
+        Type::Reference(borrowed) if borrowed.mutability.is_none() => match &*borrowed.elem {
+            Type::ImplTrait(stated) if iterated(&mut stated.clone()).is_some() => {
+                Err("an iterator input is passed by value, lent over the list the run keeps: take \
+                     `impl Iterator<Item = &T>`, not `&impl Iterator`")
+            }
+            kept => Ok(Some((kept.clone(), Lend::Borrowed))),
+        },
+        Type::Tuple(tuple) if !tuple.elems.is_empty() => {
+            let mut kept = Vec::new();
+            let mut lends = Vec::new();
+            for part in &tuple.elems {
+                let Some((ty, lend)) = read_lent(part)? else { return Ok(None) };
+                kept.push(ty);
+                lends.push(lend);
+            }
+            Ok(Some((syn::parse_quote!((#(#kept,)*)), Lend::Parts(lends))))
+        }
+        Type::ImplTrait(stated) => {
+            let mut stated = stated.clone();
+            match iterated(&mut stated).map(|item| &*item) {
+                Some(Type::Reference(borrowed)) if borrowed.mutability.is_none() => {
+                    let item = &borrowed.elem;
+                    Ok(Some((syn::parse_quote!(::std::vec::Vec<#item>), Lend::Items)))
+                }
+                Some(_) => Err("an iterator input lends its items, which the run keeps once for every law: \
+                     take `impl Iterator<Item = &T>`"),
+                None => Ok(None),
+            }
+        }
+        _ => Ok(None),
+    }
+}
+
+/// The iterator traits whose `Item` a slice's iterator lends, so an input stating one of them is
+/// lent an iterator over the list the run keeps.
+const ITERATORS: [&str; 4] = ["Iterator", "IntoIterator", "ExactSizeIterator", "DoubleEndedIterator"];
+
+/// The `Item` an `impl Iterator<Item = ..>`, or another of [`ITERATORS`], states.
+fn iterated(stated: &mut TypeImplTrait) -> Option<&mut Type> {
+    stated.bounds.iter_mut().find_map(|bound| match bound {
+        TypeParamBound::Trait(bound) => bound
+            .path
+            .segments
+            .last_mut()
+            .filter(|last| ITERATORS.iter().any(|iterator| last.ident == iterator))
+            .and_then(|last| match &mut last.arguments {
+                PathArguments::AngleBracketed(arguments) => {
+                    arguments.args.iter_mut().find_map(|argument| match argument {
+                        GenericArgument::AssocType(item) if item.ident == "Item" => Some(&mut item.ty),
+                        _ => None,
+                    })
+                }
+                _ => None,
+            }),
+        _ => None,
+    })
+}
+
+/// Names the lifetime of every item an iterator input lends without one, `impl Iterator<Item =
+/// &T>`, which Rust does not elide in an `impl` argument: the law gets a lifetime parameter
+/// `'lent` for it (`'lent1` onward when the law declares `'lent` itself), and `T: 'lent`, which a
+/// reference in a bound does not imply.
+fn name_lent_items(method: &mut ImplItemFn) {
+    fn name_in(ty: &mut Type, lent: &Lifetime, items: &mut Vec<Type>) {
+        match ty {
+            Type::Paren(inner) => name_in(&mut inner.elem, lent, items),
+            Type::Tuple(tuple) => tuple.elems.iter_mut().for_each(|part| name_in(part, lent, items)),
+            Type::ImplTrait(stated) => {
+                if let Some(Type::Reference(item)) = iterated(stated)
+                    && item.lifetime.is_none()
+                {
+                    item.lifetime = Some(lent.clone());
+                    items.push((*item.elem).clone());
+                }
+            }
+            _ => {}
+        }
+    }
+    let declared = method.sig.generics.lifetimes().map(|param| param.lifetime.ident.to_string()).collect::<Vec<_>>();
+    let mut name = "lent".to_owned();
+    for n in 1.. {
+        if !declared.contains(&name) {
+            break;
+        }
+        name = format!("lent{n}");
+    }
+    let lent = Lifetime::new(&format!("'{name}"), Span::call_site());
+    let Some(FnArg::Typed(input)) = method.sig.inputs.iter_mut().nth(1) else { return };
+    let mut items = Vec::new();
+    name_in(&mut input.ty, &lent, &mut items);
+    if items.is_empty() {
+        return;
+    }
+    let generics = &mut method.sig.generics;
+    generics.params.push(GenericParam::Lifetime(LifetimeParam::new(lent.clone())));
+    let outlived = generics.make_where_clause();
+    for item in items {
+        outlived.predicates.push(syn::parse_quote!(#item: #lent));
+    }
 }
 
 /// Replaces `Self` in a signature type by the subject.
@@ -179,11 +331,18 @@ impl Lowered<'_> {
         let (impl_generics, ty_generics, where_clause) = item.generics.split_for_impl();
         let Law { ident, doc, .. } = law;
         let (input, args, arg_names, argument) = match &law.input {
-            Some((ty, named)) => (quote!(#ty), quote!((#ty,)), quote!(&[stringify!(#named)]), quote!(input)),
+            Some((ty, named, _)) => (quote!(#ty), quote!((#ty,)), quote!(&[stringify!(#named)]), quote!(input)),
             None => (quote!(()), quote!(()), quote!(&[]), quote!(_input)),
         };
         let receiver = if law.mutable { quote!(subject) } else { quote!(&*subject) };
-        let passed = law.input.as_ref().map(|_| quote!(, input));
+        // A plain `&T` is passed as the run lends it; anything else is lent from the kept value.
+        let passed = law.input.as_ref().map(|(_, _, lend)| match lend {
+            Lend::Borrowed => quote!(, input),
+            parts => {
+                let argument = parts.lent(&quote!((*input)));
+                quote!(, #argument)
+            }
+        });
         let op_doc = format!("The law `{name}::{ident}`, as an operation.");
 
         quote! {
@@ -233,7 +392,7 @@ impl Lowered<'_> {
         compiling.params.push(syn::parse_quote!(Compiler));
         let mut inputs: Vec<TokenStream> = Vec::new();
         for law in laws {
-            let input = law.input.as_ref().map_or_else(|| quote!(()), |(ty, _)| quote!(#ty));
+            let input = law.input.as_ref().map_or_else(|| quote!(()), |(ty, _, _)| quote!(#ty));
             if !inputs.iter().any(|seen| seen.to_string() == input.to_string()) {
                 inputs.push(input);
             }
@@ -246,7 +405,7 @@ impl Lowered<'_> {
         let (impl_generics, _, where_clause) = compiling.split_for_impl();
         let folded = laws.iter().map(|law| {
             let op = operation_ident(&law.ident);
-            let input = law.input.as_ref().map_or_else(|| quote!(()), |(ty, _)| quote!(#ty));
+            let input = law.input.as_ref().map_or_else(|| quote!(()), |(ty, _, _)| quote!(#ty));
             quote! {
                 let laws = ::alux_laws::LawsAlg::laws_merge(
                     compiler,
